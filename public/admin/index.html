@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>管理画面 | 中国足心道療術学院</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+  </head>
+  <body>
+    <noscript>管理画面を使うには、ブラウザのJavaScriptを有効にしてください。</noscript>
+    <script>window.CMS_MANUAL_INIT = true;</script>
+    <!-- バージョンを上げるときは integrity の値も更新する(README参照) -->
+    <script src="https://unpkg.com/decap-cms@3.20.0/dist/decap-cms.js"
+      integrity="sha384-HwuwUUFG7xQ+KVx/w3JXTR0f8lFB70dK+z1dLpZcbwrE2d8r6b18AxDgX4iuUl12" crossorigin="anonymous"></script>
+    <script>
+      // 認証の接続先は、いま開いているドメイン(pages.dev / 独自ドメイン)に自動で合わせる
+      CMS.registerPreviewStyle('body{font-family:sans-serif;line-height:1.9;padding:1rem;color:#26231f}img{max-width:100%;height:auto}', { raw: true });
+      CMS.init({ config: { backend: { base_url: location.origin } } });
+    </script>
+  </body>
+</html>

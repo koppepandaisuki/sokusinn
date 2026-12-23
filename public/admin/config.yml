@@ -1,0 +1,485 @@
+# 管理画面(Decap CMS)の設定。項目を増減するときは src/content.config.ts もあわせて直すこと。
+backend:
+  name: github
+  repo: koppepandaisuki/sokusinn
+  branch: main
+  # base_url は admin/index.html で、開いているドメインに自動設定される
+  auth_endpoint: oauth/auth
+  # リポジトリを非公開(private)にした場合は repo に変更する
+  auth_scope: public_repo
+  commit_messages:
+    create: 'CMS: {{collection}}「{{slug}}」を作成'
+    update: 'CMS: {{collection}}「{{slug}}」を更新'
+    delete: 'CMS: {{collection}}「{{slug}}」を削除'
+    uploadMedia: 'CMS: 画像「{{path}}」を追加'
+    deleteMedia: 'CMS: 画像「{{path}}」を削除'
+
+locale: ja
+site_url: https://sokusinn.com
+display_url: https://sokusinn.com
+logo:
+  src: /uploads/site-logo.png
+media_folder: public/uploads
+public_folder: /uploads
+
+# 何度も使う入力欄のまとまり
+x-fields:
+  - &image
+    name: image
+    label: 画像
+    widget: object
+    required: false
+    collapsed: true
+    hint: 使わない場合は空のままにします。
+    fields:
+      - { name: src, label: 画像ファイル, widget: image, required: false, hint: '横幅1600px程度のJPEGまたはPNGがおすすめです。表示用のサイズは自動で作られます。' }
+      - { name: alt, label: 画像の説明(代替テキスト), widget: string, required: false, hint: '画像が見えない方に読み上げられる説明です。例: 実技講習で足もみを学ぶ受講生' }
+  - &seo
+    name: seo
+    label: 検索・SNS向けの設定
+    widget: object
+    required: false
+    collapsed: true
+    hint: 空のままなら、見出しや紹介文から自動で設定されます。
+    fields:
+      - { name: title, label: 検索結果の見出し, widget: string, required: false, hint: 30文字以内がおすすめです。 }
+      - { name: description, label: 検索結果の説明文, widget: text, required: false, hint: 80〜120文字がおすすめです。 }
+      - { name: image, label: SNSで共有されたときの画像, widget: image, required: false, hint: 横1200px×縦630pxがおすすめです。 }
+  - &slug
+    name: slug
+    label: URL用の名前(英数字)
+    widget: string
+    pattern: ['^[a-z][a-z0-9-]*$', '英小文字で始まる、半角英数字とハイフンだけで入力してください']
+    hint: 'ページのURLになります。例: spring-course。公開後に変えると、以前のURLは開けなくなります。'
+  - &published
+    name: published
+    label: サイトに表示する
+    widget: boolean
+    default: true
+    required: false
+    hint: オフにすると、内容を残したまま非表示にできます。
+  - &title { name: title, label: ページの見出し, widget: string, hint: ページの一番上に大きく表示されます。 }
+  - &lead { name: lead, label: 紹介文, widget: text, required: false, hint: 見出しのすぐ下に表示されます。 }
+  - &headingBody
+    - { name: heading, label: 見出し, widget: string, hint: この部分の見出しです。 }
+    - { name: body, label: 文章, widget: text, required: false, hint: '空行を入れると段落が分かれます。空のままなら表示されません。' }
+  - &sections
+    name: sections
+    label: 本文
+    label_singular: 見出しと文章
+    widget: list
+    required: false
+    collapsed: true
+    summary: '{{fields.heading}}'
+    hint: 「追加」で増やし、つまんで上下に動かすと並び替えられます。
+    fields:
+      - { name: heading, label: 見出し, widget: string, hint: この部分の見出しです。 }
+      - { name: body, label: 文章, widget: text, required: false, hint: 空行を入れると段落が分かれます。 }
+      - *image
+  - &links
+    - { name: label, label: 表示する文字, widget: string, hint: '例: コース・料金' }
+    - { name: url, label: リンク先, widget: string, hint: 'サイト内は /course/ のように「/」で始めます。外部サイトは https:// から入力します。' }
+
+collections:
+  - name: columns
+    label: コラム
+    label_singular: コラム記事
+    folder: src/content/columns
+    description: コラム記事の作成・編集・削除ができます。保存後、数分でサイトに反映されます。
+    create: true
+    delete: true
+    slug: '{{fields.slug}}'
+    identifier_field: title
+    summary: '{{title}}({{date}})'
+    preview_path: 'column/{{fields.slug}}/'
+    sortable_fields: [{ field: date, label: 公開日, default_sort: desc }, { field: title, label: タイトル }]
+    view_filters:
+      - { label: 下書きだけ, field: status, pattern: draft }
+      - { label: 公開だけ, field: status, pattern: published }
+    fields:
+      - { name: title, label: タイトル, widget: string, hint: 記事の見出しです。30文字前後が読みやすい長さです。 }
+      - *slug
+      - name: status
+        label: 公開の状態
+        widget: select
+        default: draft
+        options:
+          - { label: 下書き(サイトに表示しない), value: draft }
+          - { label: 公開, value: published }
+        hint: 「公開」を選んで保存すると、サイトに表示されます。
+      - { name: date, label: 公開日, widget: datetime, default: '{{now}}', format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, hint: '新しい順に並びます。未来の日付の記事は、その日以降に次の更新があったときに表示されます。' }
+      - { name: updated, label: 更新日, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '', required: false, hint: 内容を大きく直したときだけ入力します。 }
+      - { name: category, label: カテゴリ, widget: relation, collection: settings, file: taxonomy, value_field: 'categories.*.slug', display_fields: ['categories.*.name'], search_fields: ['categories.*.name'], hint: '1つ選びます。種類は「サイト設定」の「コラムのカテゴリ・タグ」で増やせます。' }
+      - { name: tags, label: タグ, widget: relation, multiple: true, required: false, collection: settings, file: taxonomy, value_field: 'tags.*.slug', display_fields: ['tags.*.name'], search_fields: ['tags.*.name'], hint: 関連する話題を選びます。複数選べます。 }
+      - { <<: *image, name: thumbnail, label: アイキャッチ画像, hint: 一覧と記事の上部に表示されます。横長(3対2)がおすすめです。 }
+      - { name: excerpt, label: 概要, widget: text, required: false, hint: 一覧と検索結果に表示される短い紹介文です。80文字前後がおすすめです。 }
+      - { name: body, label: 本文, widget: markdown, hint: '見出しは「見出し2」から使います。「治る」「効く」など、効果を断定する表現は避けてください。' }
+      - *seo
+
+  - name: pages
+    label: 固定ページ
+    description: 各ページの見出しや文章、画像を編集できます。
+    editor: { preview: false }
+    files:
+      - name: home
+        label: トップページ
+        file: src/content/pages/home.yml
+        fields:
+          - name: hero
+            label: 最初に見える部分
+            widget: object
+            hint: サイトを開いて最初に表示される部分です。
+            fields:
+              - { name: heading, label: 大見出し, widget: text, hint: 改行した位置でそのまま改行されます。1行10文字前後がおすすめです。 }
+              - { name: body, label: 紹介文, widget: text, required: false, hint: 大見出しの下に表示されます。 }
+              - *image
+              - { name: ctas, label: ボタン, label_singular: ボタン, widget: list, max: 3, collapsed: true, summary: '{{fields.label}}', hint: '最大3つ。ページ下部の案内にも同じボタンが表示されます。', fields: *links }
+          - name: features
+            label: 特長
+            widget: object
+            collapsed: true
+            hint: 学院の特長を紹介する部分です。
+            fields:
+              - { name: heading, label: 見出し, widget: string, hint: この部分の見出しです。 }
+              - name: items
+                label: 特長の一覧
+                label_singular: 特長
+                widget: list
+                collapsed: true
+                summary: '{{fields.title}}'
+                hint: 3つにすると、きれいに並びます。
+                fields:
+                  - { name: title, label: 特長, widget: string, hint: 15文字以内がおすすめです。 }
+                  - { name: body, label: 説明, widget: text, required: false, hint: 80文字前後がおすすめです。 }
+          - name: results
+            label: 卒業生の実績
+            widget: object
+            collapsed: true
+            hint: 大きな数字で実績を紹介する部分です。
+            fields:
+              - { name: number, label: 数字, widget: string, hint: '例: 1600' }
+              - { name: unit, label: 単位, widget: string, required: false, hint: '例: 名以上' }
+              - { name: heading, label: 見出し, widget: string, hint: 数字の説明になる見出しです。 }
+              - { name: body, label: 文章, widget: text, required: false, hint: 実績の補足です。 }
+          - { name: courses, label: コース紹介, widget: object, collapsed: true, hint: コースの内容は「コース・料金」から編集します。, fields: *headingBody }
+          - { name: schools, label: 校舎, widget: object, collapsed: true, hint: 校舎の内容は「校舎」から編集します。, fields: *headingBody }
+          - { name: voices, label: 卒業生の声, widget: object, collapsed: true, hint: 内容は「卒業生の声」から編集します。, fields: *headingBody }
+          - { name: columns, label: 最新コラム, widget: object, collapsed: true, hint: 新しい記事が3件まで自動で表示されます。, fields: *headingBody }
+          - { name: cta, label: ページ下部の案内, widget: object, collapsed: true, hint: 多くのページの一番下に共通で表示されます。, fields: *headingBody }
+          - *seo
+      - name: about
+        label: 中国足心道とは
+        file: src/content/pages/about.yml
+        fields:
+          - *title
+          - *lead
+          - *sections
+          - name: principles
+            label: 四大原理
+            widget: object
+            collapsed: true
+            hint: 足心道の考え方を紹介する部分です。
+            fields:
+              - { name: heading, label: 見出し, widget: string, hint: この部分の見出しです。 }
+              - { name: body, label: 説明, widget: text, required: false, hint: 見出しの下に表示されます。 }
+              - name: items
+                label: 原理の一覧
+                label_singular: 原理
+                widget: list
+                collapsed: true
+                summary: '{{fields.title}}'
+                hint: 効果を断定せず、「〜とされています」「〜を目指します」のように書きます。
+                fields:
+                  - { name: title, label: 名称, widget: string, hint: '例: 反射原理' }
+                  - { name: body, label: 説明, widget: text, required: false, hint: 考え方を短く説明します。 }
+          - *seo
+      - name: people
+        label: 創始者・運営体制
+        file: src/content/pages/people.yml
+        fields:
+          - *title
+          - *lead
+          - name: people
+            label: 人物
+            label_singular: 人物
+            widget: list
+            collapsed: true
+            summary: '{{fields.role}} {{fields.name}}'
+            hint: つまんで上下に動かすと並び替えられます。
+            fields:
+              - { name: role, label: 役職, widget: string, hint: '例: 顧問' }
+              - { name: name, label: 氏名, widget: string, hint: 姓と名の間に空白を入れます。 }
+              - { name: kana, label: ふりがな, widget: string, required: false, hint: 空のままなら表示されません。 }
+              - { name: years, label: 生年など, widget: string, required: false, hint: '例: 1959年 北海道生まれ' }
+              - *image
+              - { name: bio, label: 略歴, widget: text, required: false, hint: 空行を入れると段落が分かれます。 }
+          - *seo
+      - name: courses
+        label: コース・料金(ページの文章)
+        file: src/content/pages/courses.yml
+        fields:
+          - *title
+          - *lead
+          - { name: note, label: 料金表の下の注記, widget: text, required: false, hint: 支払い方法など、全コース共通の説明です。各コースの詳細にも表示されます。 }
+          - *seo
+      - name: schools
+        label: 校舎一覧(ページの文章)
+        file: src/content/pages/schools.yml
+        fields:
+          - *title
+          - *lead
+          - { name: note, label: 一覧の下の注記, widget: text, required: false, hint: 全校舎に共通の説明です。 }
+          - *seo
+      - name: voices
+        label: 卒業生の声(ページの文章)
+        file: src/content/pages/voices.yml
+        fields:
+          - *title
+          - *lead
+          - { name: note, label: 一覧の下の注記, widget: text, required: false, hint: 個人の感想であることの説明などを書きます。 }
+          - { name: empty, label: 掲載がないときの文章, widget: string, required: false, hint: 表示できる声が1件もないときに表示されます。 }
+          - *seo
+      - name: faq
+        label: よくある質問(ページの文章)
+        file: src/content/pages/faq.yml
+        fields: [*title, *lead, *seo]
+      - name: columns
+        label: コラム一覧(ページの文章)
+        file: src/content/pages/columns.yml
+        fields: [*title, *lead, *seo]
+      - name: contact
+        label: お問い合わせ・資料請求
+        file: src/content/pages/contact.yml
+        fields:
+          - *title
+          - *lead
+          - name: types
+            label: ご用件の選択肢
+            label_singular: 用件
+            widget: list
+            collapsed: true
+            summary: '{{fields.label}}'
+            hint: フォームの「ご用件」に並ぶ選択肢です。
+            fields:
+              - { name: value, label: 識別用の名前(英数字), widget: string, pattern: ['^[a-z][a-z0-9-]*$', '半角英数字で入力してください'], hint: 'ボタンのリンク(/contact/?type=brochure など)と対応しています。変えるときはリンクも直してください。' }
+              - { name: label, label: 用件名, widget: string, hint: '例: 資料請求' }
+          - { name: note, label: 住所欄の説明, widget: string, required: false, hint: 「ご住所」の欄の上に表示されます。 }
+          - { name: thanksHeading, label: 送信完了画面の見出し, widget: string, hint: 送信後の画面に表示されます。 }
+          - { name: thanksBody, label: 送信完了画面の文章, widget: text, required: false, hint: 返信までの目安などを書きます。 }
+          - *seo
+      - name: privacy
+        label: プライバシーポリシー
+        file: src/content/pages/privacy.yml
+        fields:
+          - *title
+          - *lead
+          - *sections
+          - { name: updated, label: 制定日・改定日, widget: string, required: false, hint: '例: 2027年4月1日 制定' }
+          - *seo
+      - name: legal
+        label: 特定商取引法に基づく表記
+        file: src/content/pages/legal.yml
+        fields:
+          - *title
+          - *lead
+          - name: rows
+            label: 表記の項目
+            label_singular: 項目
+            widget: list
+            collapsed: true
+            summary: '{{fields.label}}: {{fields.body}}'
+            hint: 「ダミー」と書かれた項目は、公開前に正しい内容へ直してください。
+            fields:
+              - { name: label, label: 項目名, widget: string, hint: '例: 販売事業者' }
+              - { name: body, label: 内容, widget: text, required: false, hint: 改行はそのまま表示されます。 }
+          - *seo
+
+  - name: lists
+    label: コース・校舎・声・質問
+    description: 項目の追加・削除・並び替えができます。左端をつまんで動かすと順番が変わります。
+    editor: { preview: false }
+    files:
+      - name: courses
+        label: コース・料金
+        file: src/content/lists/courses.yml
+        fields:
+          - name: items
+            label: コース
+            label_singular: コース
+            widget: list
+            collapsed: true
+            summary: '{{fields.name}} {{fields.price}}'
+            hint: ここでの順番が、サイトでの表示順と料金表の順番になります。
+            fields:
+              - { name: name, label: コース名, widget: string, hint: '例: 中国足心道コース' }
+              - *slug
+              - *published
+              - { name: summary, label: 短い紹介, widget: text, required: false, hint: 一覧に表示されます。60文字前後がおすすめです。 }
+              - { name: price, label: 受講料, widget: string, required: false, hint: '例: 396,000円(税込)。税込か税抜かも書いてください。' }
+              - name: extraFees
+                label: 別途かかる費用
+                label_singular: 費用
+                widget: list
+                required: false
+                collapsed: true
+                summary: '{{fields.label}} {{fields.price}}'
+                hint: 年会費や教材費などがある場合に追加します。
+                fields:
+                  - { name: label, label: 費用名, widget: string, hint: '例: 初年度年会費' }
+                  - { name: price, label: 金額, widget: string, hint: '例: 10,000円(税込)' }
+              - { name: duration, label: 受講時間, widget: string, required: false, hint: '例: 30時間' }
+              - { name: format, label: 日程, widget: string, required: false, hint: '例: 短期集中コース(5日間)' }
+              - { name: target, label: 対象, widget: string, required: false, hint: 特定の病気の方に向けた表現は避けてください。 }
+              - { name: body, label: 詳しい説明, widget: text, required: false, hint: コースの詳細ページに表示されます。空行で段落が分かれます。 }
+              - name: curriculum
+                label: 講習の内容
+                label_singular: 分類
+                widget: list
+                required: false
+                collapsed: true
+                summary: '{{fields.title}}'
+                hint: 「理論」「実技」のように分けて書きます。
+                fields:
+                  - { name: title, label: 分類, widget: string, hint: '例: 理論' }
+                  - { name: body, label: 内容, widget: text, required: false, hint: 1行に1つずつ書くと読みやすくなります。 }
+              - { name: note, label: 注記, widget: text, required: false, hint: 割引や注意点などを書きます。 }
+              - *image
+              - *seo
+      - name: schools
+        label: 校舎
+        file: src/content/lists/schools.yml
+        fields:
+          - name: items
+            label: 校舎
+            label_singular: 校舎
+            widget: list
+            collapsed: true
+            summary: '{{fields.name}}({{fields.prefecture}})'
+            hint: サイトでは都道府県ごとにまとめ、ここでの順番に並びます。
+            fields:
+              - { name: name, label: 校舎名, widget: string, hint: '例: 札幌北野校' }
+              - *slug
+              - *published
+              - { name: headquarters, label: 本部として表示する, widget: boolean, default: false, required: false, hint: オンにすると、一覧の一番上に「本部」として表示されます。 }
+              - { name: prefecture, label: 都道府県, widget: string, hint: '例: 北海道' }
+              - { name: postalCode, label: 郵便番号, widget: string, required: false, hint: '例: 616-8357' }
+              - { name: address, label: 住所, widget: string, required: false, hint: 都道府県より後ろを入力します。 }
+              - { name: phones, label: 電話番号, label_singular: 電話番号, widget: list, required: false, hint: 1番目の番号が一覧に表示されます。, field: { name: phone, label: 電話番号, widget: string, hint: '例: 011-000-0000' } }
+              - { name: email, label: メールアドレス, widget: string, required: false, hint: サイトに公開されます。 }
+              - { name: website, label: 校舎のサイト, widget: string, required: false, pattern: ['^https?://', 'https:// または http:// から入力してください'], hint: https:// から入力します。 }
+              - { name: instructor, label: 師範, widget: string, required: false, hint: 担当者のお名前です。 }
+              - { name: hours, label: 受付時間, widget: string, required: false, hint: '例: 平日 10:00〜12:00' }
+              - { name: summary, label: 短い紹介, widget: text, required: false, hint: 一覧に表示されます。40文字前後がおすすめです。 }
+              - { name: body, label: 詳しい紹介, widget: text, required: false, hint: 校舎のページに表示されます。空行で段落が分かれます。 }
+              - { name: mapUrl, label: 地図のURL, widget: string, required: false, hint: 空のままなら、住所からGoogleマップへのリンクを自動で作ります。 }
+              - *image
+              - { name: gallery, label: 追加の写真, label_singular: 写真, widget: list, required: false, collapsed: true, summary: '{{fields.alt}}', hint: 2枚目以降の写真です。校舎のページに表示されます。, fields: [{ name: src, label: 画像ファイル, widget: image, required: false, hint: 写真を選びます。 }, { name: alt, label: 画像の説明(代替テキスト), widget: string, required: false, hint: 写真の内容を短く説明します。 }] }
+              - *seo
+      - name: voices
+        label: 卒業生の声
+        file: src/content/lists/voices.yml
+        fields:
+          - name: items
+            label: 卒業生の声
+            label_singular: 声
+            widget: list
+            collapsed: true
+            summary: '{{fields.name}}'
+            hint: 「掲載の許可」と「サイトに表示する」の両方がオンのものだけ表示されます。
+            fields:
+              - { name: name, label: 表示する名前, widget: string, hint: 本人が希望した表記にします。仮名やイニシャルでもかまいません。 }
+              - { name: area, label: 地域・肩書き, widget: string, required: false, hint: '例: 札幌市在住' }
+              - { name: body, label: 本文, widget: text, hint: 「治った」「効果抜群」など、効果を断定する表現は載せないでください。 }
+              - *image
+              - { name: consent, label: 本人から掲載の許可を得た, widget: boolean, default: false, required: false, hint: '許可を確認するまでオフにします。リポジトリは誰でも見られるため、許可を得る前に実名や写真を保存しないでください。' }
+              - { name: featured, label: トップページにも表示する, widget: boolean, default: false, required: false, hint: 上から4件まで表示されます。 }
+              - { <<: *published, default: false }
+      - name: faq
+        label: よくある質問
+        file: src/content/lists/faq.yml
+        fields:
+          - name: items
+            label: 質問と回答
+            label_singular: 質問
+            widget: list
+            collapsed: true
+            summary: '{{fields.question}}'
+            hint: ここでの順番に表示されます。
+            fields:
+              - { name: question, label: 質問, widget: string, hint: '例: 体力は必要ですか?' }
+              - { name: answer, label: 回答, widget: text, hint: 結論から短く書きます。 }
+              - { name: category, label: 分類, widget: string, required: false, hint: '同じ分類名の質問がまとめて表示されます。例: 受講について' }
+              - *published
+
+  - name: settings
+    label: サイト設定
+    description: 連絡先やメニューなど、サイト全体に関わる設定です。
+    editor: { preview: false }
+    files:
+      - name: site
+        label: サイト名・連絡先・SNS
+        file: src/content/settings/site.yml
+        fields:
+          - { name: name, label: サイト名, widget: string, hint: すべてのページの上部と下部に表示されます。 }
+          - { name: tagline, label: キャッチフレーズ, widget: string, required: false, hint: トップページの検索結果の見出しに使われます。 }
+          - { <<: *image, name: logo, label: ロゴ画像, hint: 空のままなら、マークとサイト名の文字を表示します。 }
+          - { name: icon, label: アイコン画像, widget: image, required: false, hint: ページ下部に表示される正方形のマークです。 }
+          - { name: orgName, label: 運営者名, widget: string, hint: 検索エンジンに伝える正式名称です。 }
+          - { name: phone, label: 電話番号, widget: string, required: false, hint: '例: 011-000-0000' }
+          - { name: hours, label: 受付時間, widget: string, required: false, hint: 電話番号の近くに表示されます。 }
+          - { name: email, label: メールアドレス, widget: string, required: false, hint: サイトに公開されます。 }
+          - { name: postalCode, label: 郵便番号, widget: string, required: false, hint: '例: 000-0000' }
+          - { name: region, label: 都道府県, widget: string, required: false, hint: '例: 北海道' }
+          - { name: locality, label: 市区町村, widget: string, required: false, hint: '例: 札幌市白石区' }
+          - { name: street, label: 番地・建物名, widget: string, required: false, hint: 市区町村より後ろを入力します。 }
+          - { name: sns, label: SNS, label_singular: SNS, widget: list, required: false, collapsed: true, summary: '{{fields.label}}', hint: ページ下部に表示されます。, fields: [{ name: label, label: 表示する文字, widget: string, hint: '画像を使う場合は、画像の説明として使われます。' }, { name: url, label: リンク先, widget: string, hint: 'https:// から入力します。' }, { name: image, label: バナー画像, widget: image, required: false, hint: 画像があると、文字の代わりに表示されます。 }] }
+          - { name: footerNote, label: ページ下部の注意書き, widget: text, required: false, hint: 効果を保証しない旨などを書きます。 }
+          - { name: trademark, label: 商標の表記, widget: string, required: false, hint: ページの一番下に表示されます。 }
+      - name: navigation
+        label: メニュー
+        file: src/content/settings/navigation.yml
+        fields:
+          - { name: header, label: 上部のメニュー, label_singular: メニュー, widget: list, max: 7, collapsed: true, summary: '{{fields.label}}', hint: '6つまでがおすすめです。お問い合わせボタンは自動で付きます。', fields: *links }
+          - { name: footer, label: 下部のメニュー, label_singular: メニュー, widget: list, collapsed: true, summary: '{{fields.label}}', hint: プライバシーポリシーと特定商取引法の表記は残してください。, fields: *links }
+      - name: banner
+        label: お知らせバナー
+        file: src/content/settings/banner.yml
+        fields:
+          - { name: enabled, label: バナーを表示する, widget: boolean, default: false, required: false, hint: オンにすると、全ページの一番上に表示されます。 }
+          - { name: text, label: お知らせの文章, widget: string, required: false, hint: 40文字以内がおすすめです。 }
+          - { name: url, label: リンク先, widget: string, required: false, hint: '例: /column/news-spring/。空のままならリンクなしになります。' }
+          - { name: start, label: 表示を始める日, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '', required: false, hint: 空のままなら、すぐに表示します。 }
+          - { name: end, label: 表示を終える日, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '', required: false, hint: この日の終わりまで表示します。空のままなら、ずっと表示します。 }
+      - name: taxonomy
+        label: コラムのカテゴリ・タグ
+        file: src/content/settings/taxonomy.yml
+        fields:
+          - name: categories
+            label: カテゴリ
+            label_singular: カテゴリ
+            widget: list
+            collapsed: true
+            summary: '{{fields.name}}'
+            hint: 使っているカテゴリを削除すると、その記事にカテゴリが表示されなくなります。
+            fields:
+              - { name: name, label: カテゴリ名, widget: string, hint: '例: 学院からのお知らせ' }
+              - *slug
+          - name: tags
+            label: タグ
+            label_singular: タグ
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{fields.name}}'
+            hint: 記事の話題を表す短い言葉です。
+            fields:
+              - { name: name, label: タグ名, widget: string, hint: '例: 足もみ' }
+              - *slug
+      - name: seo
+        label: 検索エンジン・SNSの初期設定
+        file: src/content/settings/seo.yml
+        fields:
+          - { name: indexable, label: 検索エンジンに公開する, widget: boolean, default: false, required: false, hint: 'オフの間は、Googleなどの検索結果に表示されません。「ダミー」の項目をすべて直してからオンにしてください。' }
+          - { name: titleSuffix, label: 見出しの後ろに付ける文字, widget: string, required: false, hint: '検索結果で「ページ名 | この文字」と表示されます。' }
+          - { name: description, label: 標準の説明文, widget: text, hint: 説明文を設定していないページで使われます。80〜120文字がおすすめです。 }
+          - { name: image, label: 標準の共有画像, widget: image, required: false, hint: 空のままなら、学院名の入った標準画像を使います。横1200px×縦630pxがおすすめです。 }
