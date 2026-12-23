@@ -3,7 +3,8 @@ import Page from '@/layouts/Page.astro';
 import Text from '@/components/Text.astro';
 import { single } from '@/lib/content';
 const page = await single('contactPage');
+const demo = !import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
-<Page title={page.thanksHeading} noindex cta={false} parents={[{ label: page.title, url: '/contact/' }]}>
-  <div class="wrap-narrow section"><Text value={page.thanksBody} /><p class="mt-10"><a href="/" class="btn btn-secondary">トップページへ</a></p></div>
+<Page title={demo ? '送信の操作はここまでです(デモ)' : page.thanksHeading} noindex cta={false} parents={[{ label: page.title, url: '/contact/' }]}>
+  <div class="wrap-narrow section">{demo ? <p class="border-l-4 border-shu bg-paper p-5">デモ版のため、<strong>入力内容は送信も保存もされていません。</strong>実際のお問い合わせはお電話でお願いいたします。</p> : <Text value={page.thanksBody} />}<p class="mt-10"><a href="/" class="btn btn-secondary">トップページへ</a></p></div>
 </Page>

@@ -1,5 +1,5 @@
-enabled: false
-text: 【ダミー】お知らせの文章をここに入力します
-url: ''
+enabled: true
+text: このサイトはデモ版です。受講のお申し込み・お問い合わせは、現在の公式サイトをご利用ください。
+url: https://sokusinn.com/
 start: ''
 end: ''

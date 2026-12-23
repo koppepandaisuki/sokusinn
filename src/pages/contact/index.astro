@@ -4,14 +4,14 @@ import { getSchools, single, telHref } from '@/lib/content';
 const page = await single('contactPage');
 const site = await single('site');
 const schools = await getSchools();
-// Turnstileのサイトキー(公開してよい値)。未設定の間はフォームを送信できない状態で表示する
+// Turnstileのサイトキー(公開してよい値)。未設定の間はデモ動作になり、入力内容をどこにも送信しない
 const siteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 const input = 'mt-2 block w-full min-h-13 rounded-sm border border-sumi-soft bg-paper px-4 py-3 text-base';
 ---
 <Page title={page.title} lead={page.lead} seo={page.seo} cta={false}>
   <div class="wrap-narrow section">
     {site.phone && <p class="mb-10">お電話でも承ります: <a href={telHref(site.phone)} class="inline-block py-1 text-xl font-bold text-midori underline underline-offset-4">{site.phone}</a>{site.hours && <span class="block text-sm text-sumi-soft">{site.hours}</span>}</p>}
-    {!siteKey && <p class="mb-10 border-l-4 border-shu bg-paper p-5">フォームは準備中です。お急ぎの方はお電話でお問い合わせください。</p>}
+    {!siteKey && <p class="mb-10 border-l-4 border-shu bg-paper p-5"><strong>デモ版のフォームです。</strong>操作はお試しいただけますが、入力内容は送信も保存もされません。実際のお問い合わせはお電話でお願いいたします。</p>}
     <noscript><p class="mb-10 border-l-4 border-shu bg-paper p-5">フォームの送信にはJavaScriptが必要です。お電話またはメールでお問い合わせください。</p></noscript>
 
     <form id="contact-form" action="/api/contact" method="post" class="space-y-8" data-sitekey={siteKey} novalidate>
@@ -44,9 +44,9 @@ const input = 'mt-2 block w-full min-h-13 rounded-sm border border-sumi-soft bg-
       <div><label for="message" class="font-bold">お問い合わせ内容</label><textarea id="message" name="message" rows="6" maxlength="4000" class={input}></textarea></div>
       <div class="hidden" aria-hidden="true"><label>この欄は空のままにしてください<input name="website" tabindex="-1" autocomplete="off" /></label></div>
       <label class="flex min-h-11 items-start gap-3"><input id="agree" type="checkbox" name="agree" value="yes" required class="mt-1.5 size-5 shrink-0 accent-midori" /><span><a href="/privacy/" class="text-midori underline underline-offset-4">プライバシーポリシー</a>に同意する <span class="ml-1 text-sm text-shu">必須</span></span></label>
-      <div id="turnstile" class="min-h-[65px]"></div>
+      {siteKey && <div id="turnstile" class="min-h-[65px]"></div>}
       <p id="form-error" role="alert" class="border-l-4 border-shu bg-paper p-5" hidden></p>
-      <button type="submit" class="btn btn-primary w-full disabled:cursor-not-allowed disabled:border-sumi-soft disabled:bg-sumi-soft sm:w-auto sm:min-w-64" disabled={!siteKey}>この内容で送信する</button>
+      <button type="submit" class="btn btn-primary w-full disabled:cursor-not-allowed disabled:border-sumi-soft disabled:bg-sumi-soft sm:w-auto sm:min-w-64">{siteKey ? 'この内容で送信する' : '送信を試す(デモ)'}</button>
     </form>
   </div>
 </Page>
@@ -111,6 +111,11 @@ const input = 'mt-2 block w-full min-h-13 rounded-sm border border-sumi-soft bg-
     if (problems.length) {
       showError(problems.map(([, m]) => m).join(' '));
       first?.focus();
+      return;
+    }
+    // デモ動作: 通信せずに完了画面だけを表示する
+    if (!siteKey) {
+      location.href = '/contact/thanks/';
       return;
     }
     if (!turnstile()?.getResponse(widget)) {
