@@ -1,0 +1,35 @@
+---
+import { single, telHref } from '@/lib/content';
+const site = await single('site');
+const nav = await single('navigation');
+const address = [site.region, site.locality, site.street].join('');
+---
+<footer class="bg-midori-deep text-white">
+  <div class="wrap grid gap-10 py-14 lg:grid-cols-[2fr_3fr]">
+    <div>
+      <p class="font-mincho text-xl font-semibold">{site.name}</p>
+      <address class="mt-4 space-y-1 text-[0.95rem] not-italic">
+        <p>{site.postalCode && `〒${site.postalCode} `}{address}</p>
+        {site.phone && <p>電話 <a href={telHref(site.phone)} class="inline-block py-1 text-lg font-bold underline underline-offset-4">{site.phone}</a></p>}
+        {site.hours && <p>受付時間 {site.hours}</p>}
+        {site.email && <p>メール <a href={`mailto:${site.email}`} class="inline-block py-1 underline underline-offset-4">{site.email}</a></p>}
+      </address>
+      {site.sns.length > 0 && (
+        <ul class="mt-4 flex flex-wrap gap-3">
+          {site.sns.map((s) => <li><a href={s.url} rel="noopener" class="inline-flex min-h-11 items-center border border-white/60 px-4 hover:bg-white/10">{s.label}</a></li>)}
+        </ul>
+      )}
+    </div>
+    <nav aria-label="フッターメニュー">
+      <ul class="grid gap-x-8 sm:grid-cols-2">
+        {nav.footer.map((n) => <li class="border-b border-white/20"><a href={n.url} class="flex min-h-12 items-center hover:underline">{n.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+  <div class="border-t border-white/20">
+  <div class="wrap space-y-2 py-6 text-sm leading-relaxed text-white/85">
+    {site.footerNote && <p>{site.footerNote}</p>}
+    <p>{site.trademark && <span class="mr-4">{site.trademark}</span>}<small class="text-sm">© {site.name}</small></p>
+  </div>
+  </div>
+</footer>

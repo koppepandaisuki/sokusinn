@@ -1,0 +1,11 @@
+---
+import { resolveImage } from '@/lib/media';
+interface Props { src: string; alt: string; sizes?: string; priority?: boolean; class?: string }
+const { src, alt, sizes = '100vw', priority = false, class: className } = Astro.props;
+const image = resolveImage(src);
+---
+<picture>
+  {image.sources.map((s) => <source type={s.type} srcset={s.srcset} sizes={sizes} />)}
+  <img src={image.src} alt={alt} width={image.width} height={image.height} class={className}
+    loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />
+</picture>

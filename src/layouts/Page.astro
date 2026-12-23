@@ -1,0 +1,41 @@
+---
+/** 下層ページの共通の枠。パンくずと見出しを表示する */
+import Base from './Base.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Text from '@/components/Text.astro';
+import { breadcrumbs } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  lead?: string;
+  seo?: { title: string; description: string; image: string };
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  parents?: { label: string; url: string }[];
+  schema?: Record<string, unknown>[];
+  cta?: boolean;
+}
+const { title, lead, seo, description, image, type, noindex, parents = [], schema = [], cta = true } = Astro.props;
+const trail = [{ label: 'ホーム', url: '/' }, ...parents, { label: title, url: Astro.url.pathname }];
+---
+<Base title={seo?.title || title} description={seo?.description || description || lead} image={seo?.image || image}
+  type={type} noindex={noindex} schema={[breadcrumbs(trail), ...schema]}>
+  <div class="border-b border-line bg-kinari-deep">
+    <div class="wrap py-8 sm:py-14">
+      <nav aria-label="パンくずリスト">
+        <ol class="flex flex-wrap gap-x-2 text-sm text-sumi-soft">
+          {trail.map((t, i) => i < trail.length - 1
+            ? <li><a href={t.url} class="inline-block py-1 underline underline-offset-4 hover:text-midori">{t.label}</a><span aria-hidden="true" class="ml-2">/</span></li>
+            : <li aria-current="page" class="py-1">{t.label}</li>)}
+        </ol>
+      </nav>
+      <slot name="eyebrow" />
+      <h1 class="mt-4 text-3xl sm:text-5xl">{title}</h1>
+      {lead && <Text value={lead} class="mt-5 max-w-3xl" />}
+    </div>
+  </div>
+  <slot />
+  {cta && <CtaBand />}
+</Base>

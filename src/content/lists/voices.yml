@@ -1,0 +1,15 @@
+items:
+  - name: 【ダミー】卒業生 Aさん
+    area: 地域
+    body: 【ダミー】掲載の許可をいただいた卒業生の声を、ここに入力します。受講のきっかけ、学んだこと、現在の活動などを紹介します。
+    image: { src: '', alt: '' }
+    consent: true
+    featured: true
+    published: true
+  - name: 【ダミー】卒業生 Bさん
+    area: 地域
+    body: 【ダミー】こちらも仮の文章です。施術の効果を断定する表現は避け、講習の様子や感想を中心に掲載してください。
+    image: { src: '', alt: '' }
+    consent: true
+    featured: true
+    published: true

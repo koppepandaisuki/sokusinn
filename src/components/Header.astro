@@ -1,0 +1,50 @@
+---
+import { single } from '@/lib/content';
+import Picture from './Picture.astro';
+const site = await single('site');
+const nav = await single('navigation');
+const path = Astro.url.pathname;
+const current = (url: string) => (path.startsWith(url) && url !== '/' ? 'page' : undefined);
+---
+<header class="sticky top-0 z-40 border-b border-line bg-kinari">
+  <div class="wrap flex min-h-17 items-center justify-between gap-4">
+    <a href="/" class="flex min-h-11 items-center gap-3 font-mincho leading-tight font-semibold">
+      {site.logo.src
+        ? <Picture src={site.logo.src} alt={site.logo.alt || site.name} sizes="200px" priority class="h-11 w-auto" />
+        : <><svg viewBox="0 0 40 40" class="size-9 shrink-0" aria-hidden="true"><use href="/favicon.svg#mark" /></svg><span class="text-[1.05rem] sm:text-xl">{site.name}</span></>}
+    </a>
+    <nav aria-label="メインメニュー" class="hidden lg:block">
+      <ul class="flex items-center gap-5 text-[0.95rem] xl:gap-6">
+        {nav.header.map((n) => (
+          <li><a href={n.url} aria-current={current(n.url)} class="inline-flex min-h-11 items-center border-b-2 border-transparent hover:border-midori aria-[current=page]:border-shu">{n.label}</a></li>
+        ))}
+        <li><a href="/contact/" class="btn btn-secondary min-h-11 px-4 py-2 text-[0.95rem]">お問い合わせ</a></li>
+      </ul>
+    </nav>
+    <details class="group lg:hidden" id="mobile-menu">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 border border-midori bg-paper px-4 font-bold text-midori [&::-webkit-details-marker]:hidden">
+        <span class="group-open:hidden">メニュー</span><span class="hidden group-open:inline">閉じる</span>
+      </summary>
+      <nav aria-label="メニュー" class="absolute inset-x-0 top-full max-h-[calc(100dvh-4.25rem)] overflow-y-auto border-y border-line bg-paper pb-6 shadow-lg">
+        <ul class="wrap">
+          {nav.header.map((n) => (
+            <li class="border-b border-line"><a href={n.url} aria-current={current(n.url)} class="flex min-h-14 items-center aria-[current=page]:font-bold aria-[current=page]:text-midori">{n.label}</a></li>
+          ))}
+          <li class="mt-5"><a href="/contact/" class="btn btn-primary w-full">お問い合わせ・資料請求</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const menu = document.getElementById('mobile-menu') as HTMLDetailsElement | null;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (menu?.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+</script>

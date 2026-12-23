@@ -1,0 +1,7 @@
+---
+/** CMSの複数行テキスト。空行で段落、改行は改行のまま表示する */
+import { paragraphs } from '@/lib/content';
+interface Props { value: string; class?: string }
+const { value, class: className } = Astro.props;
+---
+{value && <div class:list={['space-y-5', className]}>{paragraphs(value).map((p) => <p class="whitespace-pre-line">{p}</p>)}</div>}

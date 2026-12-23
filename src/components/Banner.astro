@@ -1,0 +1,22 @@
+---
+import { single } from '@/lib/content';
+const banner = await single('banner');
+const show = banner.enabled && banner.text;
+// 終了日はその日の終わり(日本時間)まで表示する
+const start = banner.start?.getTime();
+const end = banner.end && banner.end.getTime() + 24 * 60 * 60 * 1000;
+const offset = 9 * 60 * 60 * 1000;
+---
+{show && (
+  <aside aria-label="お知らせ" id="site-banner" class="bg-midori-deep text-white" data-start={start && start - offset} data-end={end && end - offset}>
+    <p class="wrap py-2.5 text-center text-sm leading-relaxed">
+      {banner.url ? <a href={banner.url} class="underline underline-offset-4">{banner.text}</a> : banner.text}
+    </p>
+  </aside>
+  <script is:inline>
+    (() => {
+      const b = document.getElementById('site-banner'), now = Date.now();
+      if ((b.dataset.start && now < +b.dataset.start) || (b.dataset.end && now >= +b.dataset.end)) b.hidden = true;
+    })();
+  </script>
+)}

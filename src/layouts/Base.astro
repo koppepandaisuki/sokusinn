@@ -1,0 +1,62 @@
+---
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Banner from '@/components/Banner.astro';
+import { single } from '@/lib/content';
+import { absolute, organization } from '@/lib/schema';
+import { mediaUrl } from '@/lib/media';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  schema?: Record<string, unknown>[];
+}
+const { title, description, image, type = 'website', noindex = false, schema = [] } = Astro.props;
+const site = await single('site');
+const seo = await single('seo');
+
+const suffix = seo.titleSuffix || site.name;
+const fullTitle = title ? `${title} | ${suffix}` : [site.name, site.tagline].filter(Boolean).join(' | ');
+const desc = description || seo.description;
+const canonical = absolute(Astro.url.pathname);
+const ogImage = absolute(mediaUrl(image || seo.image || '/ogp.png'));
+const hidden = noindex || !seo.indexable;
+// 文章に「</script>」が含まれていても壊れないようにする
+const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {hidden && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title || fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f8f4ea" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} コラム`} href="/rss.xml" />
+    {[organization(site), ...schema].map((s) => <script type="application/ld+json" is:inline set:html={json(s)} />)}
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-paper focus:px-4 focus:py-3">本文へ移動</a>
+    <Banner />
+    <Header />
+    <main id="main" tabindex="-1" class="outline-none"><slot /></main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,14 @@
+title: お問い合わせ・資料請求
+lead: 資料請求、受講のご相談、入学のお申し込みを受け付けています。
+types:
+  - { value: brochure, label: 資料請求 }
+  - { value: consultation, label: 無料相談 }
+  - { value: enrollment, label: 入学のお申し込み }
+  - { value: other, label: その他のお問い合わせ }
+note: 資料の郵送をご希望の方は、「ご住所」もご入力ください。
+thanksHeading: 送信が完了しました
+thanksBody: |-
+  お問い合わせありがとうございます。内容を確認のうえ、担当者よりご連絡いたします。
+
+  自動の確認メールはお送りしていません。しばらくたっても連絡がない場合は、お手数ですがお電話でお問い合わせください。
+seo: { title: '', description: 中国足心道療術学院への資料請求、無料相談、入学のお申し込みはこちらから。, image: '' }

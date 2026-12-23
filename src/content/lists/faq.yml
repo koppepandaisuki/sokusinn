@@ -1,0 +1,21 @@
+items:
+  - question: 初心者なのですが、大丈夫でしょうか?
+    answer: 大丈夫です。実技はマンツーマンで、分かりやすく丁寧に指導します。受講される方の9割ほどは初心者です。
+    category: 受講について
+    published: true
+  - question: 体力は必要ですか?
+    answer: 特別な体力は必要ありませんが、受講当日は体調を整えてお越しください。
+    category: 受講について
+    published: true
+  - question: 受講できる年齢を教えてください。
+    answer: 年齢制限はありません。高校生から80歳の方まで受講されています。
+    category: 受講について
+    published: true
+  - question: 認定証はもらえますか?
+    answer: はい。講習を修了し、試験に合格された方に認定証をお渡しします。
+    category: 受講について
+    published: true
+  - question: 講習費用の支払い方法を教えてください。
+    answer: 一括でのお振込みとなります。
+    category: お支払いについて
+    published: true

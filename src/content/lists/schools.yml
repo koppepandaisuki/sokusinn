@@ -1,0 +1,211 @@
+items:
+  - name: 札幌本部事務局
+    slug: sapporo-honbu
+    published: true
+    headquarters: true
+    prefecture: 北海道
+    address: 札幌市白石区東札幌2条6丁目8番21号 第5トーホービル302号室
+    phones: [011-598-7088]
+    email: sokushindou-honbu@sirius.ocn.ne.jp
+    hours: 平日 10:00〜12:00/13:00〜15:00
+    summary: 認定講習のお申し込みや、受講に関するお問い合わせを承ります。
+    body: 認定講習のお申し込みやお問い合わせは、札幌本部事務局または各療術学院で承っています。ご不明な点がありましたら、お気軽にお尋ねください。
+  - name: 札幌手稲校
+    slug: sapporo-teine
+    published: true
+    prefecture: 北海道
+    address: 札幌市手稲区西宮の沢
+    phones: []
+    email: westsnow0704@gmail.com
+    instructor: 伊藤由恵
+    summary: 理論はオンライン、実技はご自宅への出張講習で学べます。
+    body: |-
+      理論はインターネットのオンライン講座、実技はご自宅への出張講習です。マンツーマンで手技の修得をお手伝いします。
+
+      小さなお子さまがいてまとまった時間が取れない方、ご家族の介護などで家を空けられない方、お仕事の休みが不規則な方も、ご都合に合わせたフレックスタイムで受講できます。まずはメールでお気軽にお問い合わせください。
+  - name: 札幌北野校
+    slug: sapporo-kitano
+    published: true
+    prefecture: 北海道
+    address: 札幌市清田区北野3条5丁目2-9
+    phones: [080-3296-1447]
+    website: http://seitaikanan.on.omisenomikata.jp
+    summary: 足もみ、整体、フレックスとも1人から受講できます。
+    body: 足もみ、整体、フレックスとも1人から受講できます。
+  - name: 旭川校
+    slug: asahikawa
+    published: true
+    prefecture: 北海道
+    address: 旭川市豊岡4条7丁目4-2
+    phones: [090-8273-9650]
+    website: https://www.sinnennryouzyutuinnfutto.com
+    instructor: 竹谷円
+  - name: ニセコ校
+    slug: niseko
+    published: true
+    prefecture: 北海道
+    address: 倶知安町南4条東5丁目1番地
+    phones: [090-2052-7204]
+    website: http://honmasakae.ec-net.jp
+    instructor: 本間栄
+    summary: 座学・実技・試験を含む30時間の講習です。
+    body: 足もみの技術を、座学・実技・試験を含む30時間の講習で学びます。
+  - name: 岩手校
+    slug: iwate
+    published: true
+    prefecture: 岩手県
+    address: 胆沢郡金ヶ崎町六原東町50-69
+    phones: [090-2981-8381]
+    email: sokurakuen1001@gmail.com
+    instructor: 遠藤光紀
+    summary: 理論はオンライン、実技は岩手校で行います。
+    body: 理論(座学)はインターネットのオンライン講習、実技は岩手校で行います。東北各地での現地講習も開催しています。お気軽にご連絡ください。
+  - name: イーハトーブきたかみ校
+    slug: ihatovkitakami
+    published: true
+    prefecture: 岩手県
+    address: 胆沢郡金ヶ崎町六原東町50-69
+    phones: [080-1815-2248]
+    email: reflexologykitakami@gmail.com
+    instructor: 小松達也
+    summary: 理論は来校とオンラインから選べ、実技は出張にも対応します。
+    body: |-
+      理論は、ご来校いただくか、Zoomなどを使ったオンライン講義で受講できます。実技は、ご来校いただくか、講師がご都合の良い場所に出張します(別途、出張費がかかります)。講習は、特に変更がない限り岩手校内で行います。
+
+      すでに療術師の資格をお持ちの方を対象に、足もみ技術の維持・向上のための「師範との手合わせ」(1回 5,000円)も行っています。
+  - name: 那須高原校
+    slug: nasukougen
+    published: true
+    prefecture: 栃木県
+    address: 那須郡那須町
+    phones: [090-2423-0414]
+    email: sokushisou@gmail.com
+    instructor: 尾崎元子
+    summary: 少人数制で、お1人からフレックスタイムで受講できます。
+    body: ご都合に合わせてフレックスタイムで講習を行っています。少人数制で、お1人からでも受講できます。お気軽にお問い合わせください。
+  - name: 宇都宮校
+    slug: utsunomiya
+    published: true
+    prefecture: 栃木県
+    address: 宇都宮市屋板町578-496
+    phones: [028-666-7986, 090-4624-2556]
+    website: http://more.life.coocan.jp
+    instructor: 山本美加子
+    summary: 1回2〜3時間ずつなど、ご自身の都合に合わせて受講できます。
+    body: |-
+      足心道療術師と整体師の資格取得講座があり、お1人から受講できます。フレックス制のため、お子さまが幼稚園に行っている間やお仕事終わりの夜間など、1回2〜3時間ずつの受講もできます。
+
+      資格取得後は、疑問点や苦手な箇所を改めて学べるアフターフォローがあります。療術師が集まる勉強会「足もみや会」も開いています。
+  - name: 群馬校
+    slug: gunma
+    published: true
+    prefecture: 群馬県
+    address: 太田市西本町63-17
+    phones: [090-1468-8105, 0276-32-1259]
+    email: K05@ozzio.jp
+    instructor: 守屋和代
+    summary: フレックスタイムで講習を行っています。
+    body: フレックスタイムで講習を行っています。お気軽にご連絡ください。
+  - name: 日立校
+    slug: hitachi
+    published: true
+    prefecture: 茨城県
+    address: 日立市折笠町1-10-3 1号棟
+    phones: [090-6455-1843]
+    email: ''
+    instructor: 村田晴子
+    summary: 5日間の短期集中講座と、フレックスから選べます。
+    body: 短期集中講座なら5日間、フレックスならご自身の時間に合わせて受講できます。
+  - name: つくば校
+    slug: tsukuba
+    published: true
+    prefecture: 茨城県
+    address: つくば市谷田部2999-18
+    phones: [090-7654-3534]
+    email: footmom753@gmail.com
+    website: https://foot-mom.com/
+    instructor: 田頭純子
+    summary: テキストに基づくマンツーマン指導と、復習の場があります。
+    body: 療術師認定講習では、テキストに基づいてマンツーマンで指導します。受講後のアフターフォローとして、復習や勉強ができる場も設けています。
+  - name: 南浦和校
+    slug: minamiurawa
+    published: true
+    prefecture: 埼玉県
+    address: さいたま市南区南浦和
+    phones: [090-1792-1608]
+    email: smilepalm705@yahoo.co.jp
+    instructor: 萩原直子
+    summary: 少人数・フレックスタイム制。整体も受講できます。
+    body: 少人数・フレックスタイム制です。足心道(足もみ)のほかに、整体も受講できます。詳しい住所は、講習が確定した時点でお伝えします。
+  - name: 東京町田校
+    slug: tokyo-machida
+    published: true
+    prefecture: 東京都
+    address: 町田市本町田1057-5
+    phones: [090-2981-8381]
+    email: sokurakuen1001@gmail.com
+    instructor: 遠藤光紀、遠藤優人
+    summary: 理論はオンライン、実技は東京町田校で行います。
+    body: 理論(座学)はインターネットのオンライン講習、実技は東京町田校で行います。日本各地での現地講習も開催しています。お気軽にご連絡ください。
+  - name: 東京南多摩校
+    slug: tokyo-minamitama
+    published: true
+    prefecture: 東京都
+    address: 町田市森野
+    phones: [090-8265-3937]
+    email: sokusin.minamitama2022@gmail.com
+    instructor: 藤木千恵
+    summary: 理論はオンライン、実技は出張講習で学べます。
+    body: 理論(座学)はインターネットのオンライン講習、実技は出張講習です。ご都合に合わせたフレックスタイムで受講できます。まずはメールでお気軽にお問い合わせください。
+  - name: 名古屋校
+    slug: nagoya
+    published: true
+    prefecture: 愛知県
+    address: 名古屋市名東区藤見が丘59番地 政美マンション407
+    phones: [052-726-9966]
+    email: info@ashimomi.biz
+    website: http://www.ashimomi.biz/
+    instructor: 三上ひろみ
+    summary: 1〜4人の少人数制。藤が丘駅より徒歩2分。
+    body: |-
+      1〜4人までの少人数制で、受講生が学びやすいフレックス講習です。座学はオンラインと対面から選べます。実技の出張講習をご希望の方は、お早めにご相談ください。
+
+      卒業後の技術チェック「手合わせ」も受け付けています。藤が丘駅より徒歩2分です。
+  - name: 京都校
+    slug: kyoto
+    published: true
+    prefecture: 京都府
+    postalCode: 616-8357
+    address: 京都市右京区嵯峨天龍寺椎野町14-7
+    phones: [075-865-8778, 090-7962-5699]
+    instructor: 藤川雅以
+    summary: 和気あいあいとした雰囲気の、マンツーマン指導です。
+    body: マンツーマンで、和気あいあいとした雰囲気の中、資格取得に向けて指導します。資格取得後の手合わせにも力を入れ、手技の向上を支援します。
+  - name: 姫路校
+    slug: himeji
+    published: true
+    prefecture: 兵庫県
+    address: 姫路市別所町
+    phones: [090-9163-4561]
+    instructor: 市村良子
+  - name: 丸亀校
+    slug: marugame
+    published: true
+    prefecture: 香川県
+    address: 丸亀市大手町1丁目3番1-801号 サンハイツ大手町
+    phones: [090-2862-2335]
+    email: manmarumarugame@gmail.com
+    instructor: 山下貴生、山下香葉
+    summary: 1〜4人の少人数。日程はフレックスタイムで計画できます。
+    body: |-
+      1〜4人までの少人数で、ご都合に合わせてフレックスタイムで講習を計画できます。夫婦で行っていますので、お気軽にお問い合わせください。
+
+      座学はご来校いただくか、オンライン講義でも受講できます。実技は対面で、ご来校いただくか、講師がご都合の良い場所に出張することもできます。
+  - name: 佐世保校
+    slug: sasebo
+    published: true
+    prefecture: 長崎県
+    address: 佐世保市大宮町22-19
+    phones: [0956-76-7444]
+    email: asimomisasebo@gmail.com
+    instructor: 伊東文隆

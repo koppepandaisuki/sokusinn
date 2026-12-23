@@ -1,0 +1,33 @@
+---
+/** 写真がないときにトップに表示する、足裏の反射区をモチーフにした装飾図 */
+interface Props { class?: string }
+const toes = [
+  [118, 74, 31, 40, -10], [176, 60, 18, 27, 0], [217, 67, 16, 24, 8], [252, 84, 15, 21, 16], [279, 112, 13, 17, 26],
+];
+const sole = 'M92 168C108 124 168 112 222 126C276 140 300 178 294 226C289 266 266 292 258 332C250 374 256 408 248 446C241 482 214 502 182 498C150 494 134 468 130 434C126 398 128 366 116 330C104 294 76 214 92 168Z';
+---
+<svg viewBox="0 0 680 540" class={Astro.props.class} aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="sole-clip"><path d={sole} /></clipPath>
+    <g id="sole">
+      <path d={sole} fill="var(--color-paper)" />
+      <g clip-path="url(#sole-clip)">
+        <path d="M60 100H320V206C250 176 160 176 60 222Z" fill="#cbdac6" />
+        <path d="M60 222C160 176 250 176 320 206V286C250 262 170 268 60 306Z" fill="#e9dcc0" />
+        <path d="M60 306C170 268 250 262 320 286V396C250 378 180 380 60 402Z" fill="#a9c1a8" />
+        <path d="M60 402C180 380 250 378 320 396V520H60Z" fill="#e3c4b2" />
+        <circle cx="180" cy="262" r="17" fill="var(--color-shu)" />
+        <g fill="none" stroke="var(--color-midori)" stroke-width="1.500" stroke-opacity=".55">
+          <path d="M148 100C146 250 170 380 184 520M196 100C202 240 204 380 200 520M242 100C250 240 236 380 216 520" />
+          <path d="M60 222C160 176 250 176 320 206M60 306C170 268 250 262 320 286M60 402C180 380 250 378 320 396" />
+        </g>
+      </g>
+      <path d={sole} fill="none" stroke="var(--color-midori)" stroke-width="3" />
+      {toes.map(([cx, cy, rx, ry, r], i) => (
+        <ellipse cx={cx} cy={cy} rx={rx} ry={ry} transform={`rotate(${r} ${cx} ${cy})`} fill={i % 2 ? '#e9dcc0' : '#cbdac6'} stroke="var(--color-midori)" stroke-width="3" />
+      ))}
+    </g>
+  </defs>
+  <use href="#sole" transform="translate(680 0) scale(-1 1) translate(16 18) rotate(-4 190 260)" />
+  <use href="#sole" transform="translate(16 18) rotate(-4 190 260)" />
+</svg>

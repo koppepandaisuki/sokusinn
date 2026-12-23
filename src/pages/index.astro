@@ -1,0 +1,28 @@
+---
+import Base from '@/layouts/Base.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Picture from '@/components/Picture.astro';
+import SoleArt from '@/components/SoleArt.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+const home = await single('home');
+const { hero } = home;
+const styles = ['btn-primary', 'btn-secondary', 'btn-outline'];
+---
+<Base title={home.seo.title} description={home.seo.description} image={home.seo.image}>
+  <section class="overflow-hidden border-b border-line">
+    <div class="wrap grid items-center gap-8 py-10 sm:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+      <div>
+        <h1 class="text-[2.05rem] leading-snug whitespace-pre-line sm:text-5xl sm:leading-snug">{hero.heading}</h1>
+        <Text value={hero.body} class="mt-5 max-w-xl sm:mt-7 sm:text-lg sm:leading-loose" />
+        <div class="mt-7 grid gap-3 sm:mt-9 sm:flex sm:flex-wrap">
+          {hero.ctas.map((c, i) => <a href={c.url} class:list={['btn', styles[i] ?? 'btn-outline']}>{c.label}</a>)}
+        </div>
+      </div>
+      {hero.image.src
+        ? <Picture src={hero.image.src} alt={hero.image.alt} sizes="(min-width: 1024px) 520px, 100vw" priority class="w-full object-cover" />
+        : <SoleArt class="mx-auto w-full max-w-md lg:max-w-none" />}
+    </div>
+  </section>
+  <CtaBand />
+</Base>

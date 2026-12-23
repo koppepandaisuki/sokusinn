@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-kinari: #f8f4ea;      /* 生成り: 地の色 */
+  --color-kinari-deep: #ede5d3; /* 区切りの面 */
+  --color-paper: #fffdf8;       /* カード・入力欄 */
+  --color-sumi: #26231f;        /* 墨: 本文 */
+  --color-sumi-soft: #5a534a;   /* 補足の文字 */
+  --color-line: #d5cab4;        /* 罫線 */
+  --color-midori: #1f4a3d;      /* 深緑: 主ボタン・リンク */
+  --color-midori-deep: #14342b;
+  --color-midori-pale: #dfe8dc;
+  --color-shu: #a8341f;         /* 朱: 強調は1画面に1か所まで */
+  --color-shu-deep: #862615;
+
+  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'BIZ UDPGothic', 'Yu Gothic Medium', 'Noto Sans JP', 'Noto Sans CJK JP', Meiryo, sans-serif;
+  --font-mincho: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'BIZ UDPMincho', 'Noto Serif JP', 'Noto Serif CJK JP', serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    @apply bg-kinari font-sans text-sumi antialiased;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+    line-break: strict;
+  }
+  h1, h2, h3 { @apply font-mincho font-semibold; line-height: 1.45; word-break: auto-phrase; text-wrap: balance; }
+  img { height: auto; }
+  :focus-visible { outline: 3px solid var(--color-shu); outline-offset: 3px; border-radius: 2px; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
+  .wrap-narrow { @apply mx-auto w-full max-w-3xl px-5 sm:px-8; }
+  .section { @apply py-16 sm:py-24; }
+  .heading { @apply text-[1.65rem] sm:text-4xl; }
+
+  .btn { @apply inline-flex min-h-13 items-center justify-center gap-2 rounded-sm border px-6 py-3 text-center leading-snug font-bold no-underline transition-colors; }
+  .btn-primary { @apply border-shu bg-shu text-white hover:border-shu-deep hover:bg-shu-deep; }
+  .btn-secondary { @apply border-midori bg-midori text-white hover:border-midori-deep hover:bg-midori-deep; }
+  .btn-outline { @apply border-midori bg-paper text-midori hover:bg-midori-pale; }
+
+  .link { @apply text-midori underline decoration-1 underline-offset-4 hover:decoration-2; }
+  .more { @apply inline-flex min-h-11 items-center font-bold text-midori underline decoration-1 underline-offset-8 hover:decoration-2; }
+
+  /* 見出しと値を並べる表。スマホでは縦に積む */
+  .spec { @apply border-t border-line; }
+  .spec > div { @apply grid gap-x-6 border-b border-line py-4 sm:grid-cols-[10rem_1fr]; }
+  .spec dt { @apply font-bold text-midori; }
+
+  .prose { @apply space-y-6; }
+  .prose h2 { @apply mt-14 border-b border-line pb-3 text-2xl; }
+  .prose h3 { @apply mt-10 text-xl; }
+  .prose ul { @apply list-disc space-y-1 pl-6; }
+  .prose ol { @apply list-decimal space-y-1 pl-6; }
+  .prose a { @apply text-midori underline underline-offset-4 hover:decoration-2; }
+  .prose blockquote { @apply border-l-4 border-midori-pale pl-5 text-sumi-soft; }
+  .prose table { @apply block w-full overflow-x-auto; }
+  .prose th, .prose td { @apply border border-line px-3 py-2 text-left; }
+  .prose th { @apply bg-kinari-deep; }
+}

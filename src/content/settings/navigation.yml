@@ -1,0 +1,18 @@
+header:
+  - { label: 中国足心道とは, url: /history/ }
+  - { label: コース・料金, url: /course/ }
+  - { label: 校舎一覧, url: /school/ }
+  - { label: 卒業生の声, url: /voice-of-students/ }
+  - { label: コラム, url: /column/ }
+  - { label: よくある質問, url: /qa/ }
+footer:
+  - { label: 中国足心道とは, url: /history/ }
+  - { label: 創始者・運営体制, url: /outline/ }
+  - { label: コース・料金, url: /course/ }
+  - { label: 校舎一覧, url: /school/ }
+  - { label: 卒業生の声, url: /voice-of-students/ }
+  - { label: コラム, url: /column/ }
+  - { label: よくある質問, url: /qa/ }
+  - { label: お問い合わせ・資料請求, url: /contact/ }
+  - { label: プライバシーポリシー, url: /privacy/ }
+  - { label: 特定商取引法に基づく表記, url: /legal/ }

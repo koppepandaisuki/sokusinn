@@ -1,0 +1,21 @@
+---
+import { single, telHref } from '@/lib/content';
+const { cta, hero } = await single('home');
+const site = await single('site');
+---
+<section class="bg-midori text-white" aria-labelledby="cta-heading">
+  <div class="wrap section text-center">
+    <h2 id="cta-heading" class="heading">{cta.heading}</h2>
+    {cta.body && <p class="mx-auto mt-5 max-w-2xl">{cta.body}</p>}
+    <div class="mx-auto mt-8 flex max-w-3xl flex-col justify-center gap-3 sm:flex-row">
+      {hero.ctas.map((c) => <a href={c.url} class="btn border-white bg-paper text-midori hover:bg-midori-pale sm:flex-1">{c.label}</a>)}
+    </div>
+    {site.phone && (
+      <p class="mt-8">
+        お電話でのご相談<br />
+        <a href={telHref(site.phone)} class="inline-block py-1 font-mincho text-3xl font-semibold underline decoration-1 underline-offset-8">{site.phone}</a>
+        {site.hours && <span class="mt-2 block text-sm">{site.hours}</span>}
+      </p>
+    )}
+  </div>
+</section>

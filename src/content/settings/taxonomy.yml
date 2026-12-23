@@ -1,0 +1,6 @@
+categories:
+  - { name: 学院からのお知らせ, slug: news }
+  - { name: 学びのヒント, slug: learning }
+tags:
+  - { name: 受講, slug: course }
+  - { name: 足もみ, slug: ashimomi }
