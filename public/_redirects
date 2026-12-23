@@ -1,0 +1,5 @@
+# 旧サイト(WordPress)のURLからの転送
+/feed/ /rss.xml 301
+/feed /rss.xml 301
+/school/niigata/ /school/ 301
+/sample-page/infomation/ / 301
