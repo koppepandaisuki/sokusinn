@@ -2,6 +2,8 @@
 
 Astro(静的出力)+ Cloudflare Pages + Decap CMS のサイトです。ページはすべてビルド時に作られ、サーバー処理は「CMSのログイン」と「お問い合わせ送信」だけです。
 
+> **現在はデモ版です。** https://sokusinn.pages.dev/ で、現行サイト(sokusinn.com)とは別に公開しています。検索結果には出ない設定で、お問い合わせフォームは操作を試せるだけで送信されません。
+
 - [編集者向けの使い方](#編集者向けの使い方)
 - [公開前チェックリスト](#公開前チェックリスト)
 - [セットアップ(開発者向け)](#セットアップ開発者向け)
@@ -53,6 +55,7 @@ Astro(静的出力)+ Cloudflare Pages + Decap CMS のサイトです。ページ
 - [ ] 特定商取引法に基づく表記、プライバシーポリシーを確認した
 - [ ] 卒業生の声を、許可を得た内容に差し替えた
 - [ ] 見本のコラム記事を削除した
+- [ ] お知らせバナーの「デモ版です」を外した
 - [ ] お問い合わせフォームの送信テストをした
 - [ ] 素材写真(Adobe Stock)のライセンスを確認した
 - [ ] 管理画面の「サイト設定」→「検索エンジン・SNSの初期設定」で「検索エンジンに公開する」をオンにした
@@ -118,6 +121,7 @@ Cloudflareのダッシュボードで「Workers & Pages」→「Create」→「P
 
 | 名前 | 種類 | 内容 |
 |---|---|---|
+| `SITE_URL` | 変数 | 独自ドメインへ切り替えるときだけ設定(例: `https://sokusinn.com`)。未設定なら `https://sokusinn.pages.dev` |
 | `GITHUB_CLIENT_ID` | 変数 | GitHub OAuth App の Client ID |
 | `GITHUB_CLIENT_SECRET` | シークレット | GitHub OAuth App の Client secret |
 | `PUBLIC_TURNSTILE_SITE_KEY` | 変数 | Turnstile のサイトキー |
@@ -131,7 +135,7 @@ Cloudflareのダッシュボードで「Workers & Pages」→「Create」→「P
 
 ### 独自ドメインへの切り替え
 
-`pages.dev` のURLで確認が終わってから、「Custom domains」で `sokusinn.com` を追加します。DNSを切り替えると現在のWordPressサイトは表示されなくなります。旧サイトの会員ページ、師範ページ、全国の療術院一覧は新サイトに含まれていないため、**切り替え前に扱いを決めてください**。
+`pages.dev` のURLで確認が終わってから、「Custom domains」で `sokusinn.com` を追加し、`SITE_URL` を登録して再デプロイします。`public/admin/config.yml` の `site_url` と `display_url` も直します。DNSを切り替えると現在のWordPressサイトは表示されなくなります。旧サイトの会員ページ、師範ページ、全国の療術院一覧は新サイトに含まれていないため、**切り替え前に扱いを決めてください**。
 
 ---
 
@@ -156,7 +160,7 @@ Cloudflareのダッシュボードで「Workers & Pages」→「Create」→「P
 
 ## お問い合わせフォームの設定
 
-設定がそろうまで、フォームは「準備中」と表示され、送信できません。
+`PUBLIC_TURNSTILE_SITE_KEY` を登録するまで、フォームはデモ動作です。入力チェックと完了画面は試せますが、内容はどこにも送信・保存されません。
 
 1. **Turnstile**: ダッシュボードの「Turnstile」でウィジェットを作り、`pages.dev` のドメインと `sokusinn.com` をホスト名に登録します。
 2. **通知先**: 「Email Service」→「Email Routing」→「Destination Addresses」に通知先を追加し、届いた確認メールのリンクを押します。

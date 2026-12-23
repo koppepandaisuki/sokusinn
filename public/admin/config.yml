@@ -15,8 +15,8 @@ backend:
     deleteMedia: 'CMS: 画像「{{path}}」を削除'
 
 locale: ja
-site_url: https://sokusinn.com
-display_url: https://sokusinn.com
+site_url: https://sokusinn.pages.dev
+display_url: https://sokusinn.pages.dev
 logo:
   src: /uploads/site-logo.png
 media_folder: public/uploads

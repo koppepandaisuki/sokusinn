@@ -4,8 +4,9 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  // 本番ドメイン。canonical・OGP・サイトマップのURLはすべてここから作られます。
-  site: 'https://sokusinn.com',
+  // canonical・OGP・サイトマップのURLはすべてここから作られます。
+  // 独自ドメインへ切り替えるときは、Cloudflare Pagesの環境変数 SITE_URL で上書きします。
+  site: process.env.SITE_URL || 'https://sokusinn.pages.dev',
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
