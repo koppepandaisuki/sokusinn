@@ -1,0 +1,29 @@
+---
+import Page from '@/layouts/Page.astro';
+import Text from '@/components/Text.astro';
+import { getFaq, single } from '@/lib/content';
+import { faqPage } from '@/lib/schema';
+const page = await single('faqPage');
+const items = await getFaq();
+const groups = [...new Set(items.map((i) => i.category))].map((name) => ({ name, items: items.filter((i) => i.category === name) }));
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} schema={items.length ? [faqPage(items)] : []}>
+  <div class="wrap-narrow section space-y-14">
+    {groups.map((g) => (
+      <section>
+        <h2 class="text-2xl">{g.name || 'その他'}</h2>
+        <div class="mt-5 border-t border-line">
+          {g.items.map((i) => (
+            <details class="group border-b border-line">
+              <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-bold hover:text-midori [&::-webkit-details-marker]:hidden">
+                {i.question}
+                <svg viewBox="0 0 16 16" class="size-4 shrink-0 text-midori transition-transform group-open:rotate-180" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+              </summary>
+              <Text value={i.answer} class="pb-6" />
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Page>

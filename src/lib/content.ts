@@ -15,8 +15,9 @@ export const getVoices = async () => (await single('voices')).items.filter((i) =
 
 /** 公開済み・公開日が過ぎたコラムを新しい順で返す */
 export async function getColumns() {
-  const now = new Date();
-  const posts = await getCollection('columns', ({ data }) => data.status === 'published' && data.date <= now);
+  // 公開日は日本時間の0時として扱う(日付だけの値はUTCの0時になるため9時間ずらす)
+  const now = Date.now() + 9 * 60 * 60 * 1000;
+  const posts = await getCollection('columns', ({ data }) => data.status === 'published' && data.date.getTime() <= now);
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 

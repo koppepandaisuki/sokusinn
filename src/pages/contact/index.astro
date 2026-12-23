@@ -1,0 +1,138 @@
+---
+import Page from '@/layouts/Page.astro';
+import { getSchools, single, telHref } from '@/lib/content';
+const page = await single('contactPage');
+const site = await single('site');
+const schools = await getSchools();
+// Turnstileのサイトキー(公開してよい値)。未設定の間はフォームを送信できない状態で表示する
+const siteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const input = 'mt-2 block w-full min-h-13 rounded-sm border border-sumi-soft bg-paper px-4 py-3 text-base';
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} cta={false}>
+  <div class="wrap-narrow section">
+    {site.phone && <p class="mb-10">お電話でも承ります: <a href={telHref(site.phone)} class="inline-block py-1 text-xl font-bold text-midori underline underline-offset-4">{site.phone}</a>{site.hours && <span class="block text-sm text-sumi-soft">{site.hours}</span>}</p>}
+    {!siteKey && <p class="mb-10 border-l-4 border-shu bg-paper p-5">フォームは準備中です。お急ぎの方はお電話でお問い合わせください。</p>}
+    <noscript><p class="mb-10 border-l-4 border-shu bg-paper p-5">フォームの送信にはJavaScriptが必要です。お電話またはメールでお問い合わせください。</p></noscript>
+
+    <form id="contact-form" action="/api/contact" method="post" class="space-y-8" data-sitekey={siteKey} novalidate>
+      <p class="text-sm">「必須」と表示のある項目は、必ずご入力ください。</p>
+      <fieldset>
+        <legend class="font-bold">ご用件 <span class="ml-1 text-sm text-shu">必須</span></legend>
+        <div class="mt-2 grid gap-2 sm:grid-cols-2">
+          {page.types.map((t, i) => (
+            <label class="flex min-h-13 cursor-pointer items-center gap-3 rounded-sm border border-sumi-soft bg-paper px-4 has-checked:border-midori has-checked:bg-midori-pale">
+              <input type="radio" name="type" value={t.label} data-key={t.value} checked={i === 0} class="size-5 accent-midori" />{t.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div><label for="name" class="font-bold">お名前 <span class="ml-1 text-sm text-shu">必須</span></label><input id="name" name="name" required maxlength="100" autocomplete="name" class={input} /></div>
+      <div><label for="email" class="font-bold">メールアドレス <span class="ml-1 text-sm text-shu">必須</span></label><input id="email" name="email" type="email" required maxlength="200" autocomplete="email" class={input} /></div>
+      <div><label for="phone" class="font-bold">電話番号</label><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel" class={input} /></div>
+      <div>
+        <label for="address" class="font-bold">ご住所</label>
+        {page.note && <p id="address-note" class="text-sm text-sumi-soft">{page.note}</p>}
+        <input id="address" name="address" maxlength="300" autocomplete="street-address" aria-describedby={page.note ? 'address-note' : undefined} class={input} />
+      </div>
+      <div>
+        <label for="school" class="font-bold">ご希望の校舎</label>
+        <select id="school" name="school" class={input}>
+          <option value="">未定・相談したい</option>
+          {schools.map((s) => <option value={s.name} data-key={s.slug}>{s.name}({s.prefecture})</option>)}
+        </select>
+      </div>
+      <div><label for="message" class="font-bold">お問い合わせ内容</label><textarea id="message" name="message" rows="6" maxlength="4000" class={input}></textarea></div>
+      <div class="hidden" aria-hidden="true"><label>この欄は空のままにしてください<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <label class="flex min-h-11 items-start gap-3"><input id="agree" type="checkbox" name="agree" value="yes" required class="mt-1.5 size-5 shrink-0 accent-midori" /><span><a href="/privacy/" class="text-midori underline underline-offset-4">プライバシーポリシー</a>に同意する <span class="ml-1 text-sm text-shu">必須</span></span></label>
+      <div id="turnstile" class="min-h-[65px]"></div>
+      <p id="form-error" role="alert" class="border-l-4 border-shu bg-paper p-5" hidden></p>
+      <button type="submit" class="btn btn-primary w-full disabled:cursor-not-allowed disabled:border-sumi-soft disabled:bg-sumi-soft sm:w-auto sm:min-w-64" disabled={!siteKey}>この内容で送信する</button>
+    </form>
+  </div>
+</Page>
+<script>
+  interface Turnstile {
+    render(el: HTMLElement, o: Record<string, unknown>): string;
+    reset(id?: string): void;
+    getResponse(id?: string): string | undefined;
+  }
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const error = document.getElementById('form-error')!;
+  const button = form.querySelector('button')!;
+  const siteKey = form.dataset.sitekey;
+  let widget: string | undefined;
+  const turnstile = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+
+  const showError = (message: string) => {
+    error.textContent = message;
+    error.hidden = !message;
+  };
+
+  // リンク元で選んだ用件・校舎を反映する(例: /contact/?type=brochure&school=nagoya)
+  const params = new URLSearchParams(location.search);
+  for (const el of form.querySelectorAll<HTMLInputElement>('[name=type]')) if (el.dataset.key === params.get('type')) el.checked = true;
+  for (const el of form.querySelectorAll('option')) if (el.dataset.key && el.dataset.key === params.get('school')) el.selected = true;
+
+  // 表示速度を落とさないよう、入力を始めた時点でTurnstileを読み込む
+  let loading = false;
+  const load = () => {
+    if (loading || !siteKey) return;
+    loading = true;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = () => {
+      widget = turnstile()?.render(document.getElementById('turnstile')!, { sitekey: siteKey, action: 'contact', language: 'ja', theme: 'light' });
+    };
+    script.onerror = () => {
+      loading = false;
+      showError('送信前の確認機能を読み込めませんでした。通信状況を確認して、もう一度お試しください。');
+    };
+    document.head.append(script);
+  };
+  form.addEventListener('focusin', load);
+  form.addEventListener('pointerdown', load);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showError('');
+    const messages: [string, string][] = [
+      ['name', 'お名前を入力してください。'],
+      ['email', 'メールアドレスを正しい形式で入力してください。'],
+      ['agree', 'プライバシーポリシーへの同意が必要です。'],
+    ];
+    let first: HTMLInputElement | undefined;
+    const problems = messages.filter(([id]) => {
+      const el = document.getElementById(id) as HTMLInputElement;
+      const bad = !el.checkValidity() || (el.type !== 'checkbox' && !el.value.trim());
+      el.setAttribute('aria-invalid', String(bad));
+      if (bad) first ??= el;
+      return bad;
+    });
+    if (problems.length) {
+      showError(problems.map(([, m]) => m).join(' '));
+      first?.focus();
+      return;
+    }
+    if (!turnstile()?.getResponse(widget)) {
+      load();
+      showError('送信前の確認が完了していません。数秒待ってから、もう一度送信してください。');
+      return;
+    }
+    button.disabled = true;
+    button.textContent = '送信しています';
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+      const result = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (response.ok && result.ok) {
+        location.href = '/contact/thanks/';
+        return;
+      }
+      showError(result.error ?? '送信できませんでした。時間をおいてもう一度お試しいただくか、お電話でお問い合わせください。');
+    } catch {
+      showError('通信エラーのため送信できませんでした。もう一度お試しいただくか、お電話でお問い合わせください。');
+    }
+    turnstile()?.reset(widget);
+    button.disabled = false;
+    button.textContent = 'この内容で送信する';
+  });
+</script>

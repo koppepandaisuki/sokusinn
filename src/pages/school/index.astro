@@ -1,0 +1,42 @@
+---
+import Page from '@/layouts/Page.astro';
+import Text from '@/components/Text.astro';
+import { getSchools, single, telHref } from '@/lib/content';
+import { localBusiness } from '@/lib/schema';
+const page = await single('schoolPage');
+const schools = await getSchools();
+const hq = schools.filter((s) => s.headquarters);
+const others = schools.filter((s) => !s.headquarters);
+const groups = [
+  ...(hq.length ? [{ name: '本部', items: hq }] : []),
+  ...[...new Set(others.map((s) => s.prefecture))].map((name) => ({ name, items: others.filter((s) => s.prefecture === name) })),
+];
+const { orgName } = await single('site');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} schema={schools.map((s) => localBusiness(s, orgName))}>
+  <div class="wrap section">
+    <nav aria-label="地域から探す">
+      <ul class="flex flex-wrap gap-2">
+        {groups.map((g, i) => <li><a href={`#area-${i}`} class="inline-flex min-h-11 items-center border border-midori bg-paper px-4 text-midori hover:bg-midori-pale">{g.name}</a></li>)}
+      </ul>
+    </nav>
+    {groups.map((g, i) => (
+      <section id={`area-${i}`} class="mt-14">
+        <h2 class="border-b-2 border-midori pb-3 text-2xl">{g.name}</h2>
+        <ul class="divide-y divide-line">
+          {g.items.map((s) => (
+            <li class="grid gap-x-8 gap-y-2 py-7 md:grid-cols-[14rem_1fr_auto]">
+              <h3 class="text-xl"><a href={`/school/${s.slug}/`} class="text-midori underline decoration-1 underline-offset-4 hover:decoration-2">{s.name}</a></h3>
+              <div>
+                {s.summary && <p>{s.summary}</p>}
+                <p class="text-sm text-sumi-soft">{s.prefecture}{s.address}</p>
+              </div>
+              {s.phones[0] && <p><a href={telHref(s.phones[0])} class="inline-flex min-h-11 items-center font-bold text-midori underline underline-offset-4" aria-label={`${s.name}に電話する ${s.phones[0]}`}>{s.phones[0]}</a></p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <Text value={page.note} class="mt-10" />
+  </div>
+</Page>

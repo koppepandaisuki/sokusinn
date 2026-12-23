@@ -22,7 +22,7 @@ const entries = await readdir(SRC, { recursive: true, withFileTypes: true });
 for (const entry of entries) {
   if (!entry.isFile() || !RASTER.test(entry.name)) continue;
   const file = path.join(entry.parentPath, entry.name);
-  const key = '/' + path.relative('public', file).split(path.sep).join('/');
+  const key = '/' + path.relative('public', file).split(path.sep).join('/').normalize('NFC');
   try {
     const buffer = await readFile(file);
     const hash = createHash('sha256').update(buffer).digest('hex').slice(0, 12);

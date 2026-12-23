@@ -1,0 +1,24 @@
+---
+import type { Course } from '@/lib/content';
+import Picture from './Picture.astro';
+interface Props { course: Course; level?: 'h2' | 'h3' }
+const { course, level: Heading = 'h3' } = Astro.props;
+---
+<article class="flex flex-col border border-line bg-paper">
+  {course.image.src && <Picture src={course.image.src} alt={course.image.alt} sizes="(min-width: 768px) 540px, 100vw" class="aspect-[16/9] w-full object-cover" />}
+  <div class="flex flex-1 flex-col p-6 sm:p-8">
+    <Heading class="text-2xl">{course.name}</Heading>
+    {course.summary && <p class="mt-4">{course.summary}</p>}
+    <dl class="spec mt-6 mb-6">
+      {course.price && (
+        <div>
+          <dt>受講料</dt>
+          <dd><span class="font-mincho text-2xl font-semibold">{course.price}</span>{course.extraFees.map((f) => <span class="block text-sm text-sumi-soft">別途 {f.label} {f.price}</span>)}</dd>
+        </div>
+      )}
+      {course.duration && <div><dt>受講時間</dt><dd>{course.duration}</dd></div>}
+      {course.format && <div><dt>日程</dt><dd>{course.format}</dd></div>}
+    </dl>
+    <a href={`/course/${course.slug}/`} class="btn btn-outline mt-auto" aria-label={`${course.name}の詳細`}>コースの詳細</a>
+  </div>
+</article>

@@ -1,0 +1,8 @@
+---
+import Page from '@/layouts/Page.astro';
+---
+<Page title="ページが見つかりません" lead="お探しのページは、移動または削除された可能性があります。" noindex cta={false}>
+  <div class="wrap-narrow section"><ul class="spec">
+    {[['トップページ', '/'], ['コース・料金', '/course/'], ['校舎一覧', '/school/'], ['お問い合わせ・資料請求', '/contact/']].map(([label, url]) => <li class="border-b border-line"><a href={url} class="flex min-h-14 items-center text-midori underline underline-offset-4">{label}</a></li>)}
+  </ul></div>
+</Page>

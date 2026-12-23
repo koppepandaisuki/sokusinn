@@ -1,0 +1,9 @@
+---
+import Page from '@/layouts/Page.astro';
+import Sections from '@/components/Sections.astro';
+import { single } from '@/lib/content';
+const page = await single('privacy');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} cta={false}>
+  <div class="wrap-narrow section space-y-12"><Sections sections={page.sections} />{page.updated && <p>{page.updated}</p>}</div>
+</Page>

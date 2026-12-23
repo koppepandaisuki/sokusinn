@@ -1,0 +1,12 @@
+---
+import type { GetStaticPathsOptions, Page as Paged } from 'astro';
+import Page from '@/layouts/Page.astro';
+import ColumnIndex from '@/components/ColumnIndex.astro';
+import { getColumns, single, type Column } from '@/lib/content';
+export const getStaticPaths = async ({ paginate }: GetStaticPathsOptions) => paginate(await getColumns(), { pageSize: 12 });
+interface Props { page: Paged<Column> }
+const { page } = Astro.props;
+const text = await single('columnPage');
+const title = page.currentPage > 1 ? `${text.title}(${page.currentPage}ページ目)` : text.title;
+---
+<Page title={title} lead={text.lead} seo={page.currentPage > 1 ? undefined : text.seo} description={text.seo.description}><ColumnIndex page={page} /></Page>

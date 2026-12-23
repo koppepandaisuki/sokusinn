@@ -1,0 +1,28 @@
+---
+/** コラム一覧の本体。全件・カテゴリ別・タグ別で共用する */
+import type { Page } from 'astro';
+import { getColumns, single, type Column } from '@/lib/content';
+import ColumnList from './ColumnList.astro';
+interface Props { page: Page<Column> }
+const { page } = Astro.props;
+const { categories } = await single('taxonomy');
+const used = new Set((await getColumns()).map((p) => p.data.category));
+const items = [{ label: 'すべて', url: '/column/' }, ...categories.filter((c) => used.has(c.slug)).map((c) => ({ label: c.name, url: `/column/category/${c.slug}/` }))];
+---
+<div class="wrap py-12 sm:py-16">
+  <nav aria-label="カテゴリ">
+    <ul class="flex flex-wrap gap-2">
+      {items.map((i) => <li><a href={i.url} aria-current={Astro.url.pathname === i.url ? 'page' : undefined} class="inline-flex min-h-11 items-center border border-midori bg-paper px-4 text-midori hover:bg-midori-pale aria-[current=page]:bg-midori aria-[current=page]:text-white">{i.label}</a></li>)}
+    </ul>
+  </nav>
+  <div class="mt-10">
+    {page.data.length ? <ColumnList posts={page.data} /> : <p>まだ記事がありません。</p>}
+  </div>
+  {page.lastPage > 1 && (
+    <nav aria-label="ページ送り" class="mt-14 flex items-center justify-between gap-4">
+      {page.url.prev ? <a href={page.url.prev} class="btn btn-outline">新しい記事</a> : <span />}
+      <p>{page.currentPage} / {page.lastPage} ページ</p>
+      {page.url.next ? <a href={page.url.next} class="btn btn-outline">以前の記事</a> : <span />}
+    </nav>
+  )}
+</div>

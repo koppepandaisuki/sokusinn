@@ -1,0 +1,35 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import Page from '@/layouts/Page.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { getCourses, single } from '@/lib/content';
+export const getStaticPaths = async () => (await getCourses()).map((course) => ({ params: { slug: course.slug }, props: { course } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { course } = Astro.props;
+const parent = await single('coursePage');
+---
+<Page title={course.name} lead={course.summary} seo={course.seo} image={course.image.src} parents={[{ label: parent.title, url: '/course/' }]}>
+  <div class="wrap-narrow section">
+    {course.image.src && <Picture src={course.image.src} alt={course.image.alt} sizes="(min-width: 768px) 720px, 100vw" priority class="mb-10 w-full" />}
+    <dl class="spec">
+      {course.price && <div><dt>受講料</dt><dd class="font-mincho text-3xl font-semibold">{course.price}</dd></div>}
+      {course.extraFees.map((f) => <div><dt>{f.label}</dt><dd>{f.price}</dd></div>)}
+      {course.duration && <div><dt>受講時間</dt><dd>{course.duration}</dd></div>}
+      {course.format && <div><dt>日程</dt><dd>{course.format}</dd></div>}
+      {course.target && <div><dt>対象</dt><dd>{course.target}</dd></div>}
+    </dl>
+    <Text value={course.body} class="mt-10" />
+    {course.curriculum.length > 0 && (
+      <section class="mt-14">
+        <h2 class="text-2xl sm:text-3xl">講習の内容</h2>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+          {course.curriculum.map((c) => <div class="border border-line bg-paper p-6"><h3 class="text-xl text-midori">{c.title}</h3><Text value={c.body} class="mt-3" /></div>)}
+        </div>
+      </section>
+    )}
+    <Text value={course.note} class="mt-10 border-l-4 border-midori-pale pl-5" />
+    <Text value={parent.note} class="mt-5 border-l-4 border-midori-pale pl-5" />
+    <p class="mt-10"><a href="/course/" class="more">コース・料金の一覧へ戻る</a></p>
+  </div>
+</Page>

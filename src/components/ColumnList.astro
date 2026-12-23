@@ -1,0 +1,18 @@
+---
+import { formatDate, single, type Column } from '@/lib/content';
+import Picture from './Picture.astro';
+interface Props { posts: Column[]; level?: 'h2' | 'h3' }
+const { posts, level: Heading = 'h2' } = Astro.props;
+const { categories } = await single('taxonomy');
+const categoryName = (slug: string) => categories.find((c) => c.slug === slug)?.name;
+---
+<ul class="grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+  {posts.map(({ data }) => (
+    <li class="group relative border-t border-line pt-5">
+      {data.thumbnail.src && <Picture src={data.thumbnail.src} alt="" sizes="(min-width: 1024px) 350px, (min-width: 768px) 50vw, 100vw" class="mb-4 aspect-[3/2] w-full object-cover" />}
+      <p class="text-sm text-sumi-soft"><time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>{categoryName(data.category) && <span class="ml-3 text-midori">{categoryName(data.category)}</span>}</p>
+      <Heading class="mt-2 text-xl"><a href={`/column/${data.slug}/`} class="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">{data.title}</a></Heading>
+      {data.excerpt && <p class="mt-3 line-clamp-3 text-[0.95rem]">{data.excerpt}</p>}
+    </li>
+  ))}
+</ul>

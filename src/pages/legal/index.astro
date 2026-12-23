@@ -1,0 +1,10 @@
+---
+import Page from '@/layouts/Page.astro';
+import { single } from '@/lib/content';
+const page = await single('legal');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} cta={false}>
+  <div class="wrap-narrow section">
+    <dl class="spec">{page.rows.map((r) => <div><dt>{r.label}</dt><dd class="whitespace-pre-line">{r.body}</dd></div>)}</dl>
+  </div>
+</Page>

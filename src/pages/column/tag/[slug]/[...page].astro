@@ -1,0 +1,19 @@
+---
+import type { GetStaticPathsOptions, Page as Paged } from 'astro';
+import Page from '@/layouts/Page.astro';
+import ColumnIndex from '@/components/ColumnIndex.astro';
+import { getColumns, single, type Column } from '@/lib/content';
+export const getStaticPaths = async ({ paginate }: GetStaticPathsOptions) => {
+  const posts = await getColumns();
+  const { tags } = await single('taxonomy');
+  return tags
+    .map((t) => ({ t, items: posts.filter((p) => p.data.tags.includes(t.slug)) }))
+    .filter(({ items }) => items.length > 0)
+    .flatMap(({ t, items }) => paginate(items, { params: { slug: t.slug }, props: { name: t.name }, pageSize: 12 }));
+};
+interface Props { page: Paged<Column>; name: string }
+const { page, name } = Astro.props;
+const text = await single('columnPage');
+const title = `タグ「${name}」のコラム${page.currentPage > 1 ? `(${page.currentPage}ページ目)` : ''}`;
+---
+<Page title={title} description={`タグ「${name}」のコラム一覧です。`} parents={[{ label: text.title, url: '/column/' }]}><ColumnIndex page={page} /></Page>

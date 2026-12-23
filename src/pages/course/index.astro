@@ -1,0 +1,32 @@
+---
+import Page from '@/layouts/Page.astro';
+import CourseCard from '@/components/CourseCard.astro';
+import Text from '@/components/Text.astro';
+import { getCourses, single } from '@/lib/content';
+const page = await single('coursePage');
+const courses = await getCourses();
+const cell = 'border border-line px-4 py-3 text-left align-top';
+---
+<Page title={page.title} lead={page.lead} seo={page.seo}>
+  <div class="wrap section">
+    <div class="grid gap-6 md:grid-cols-2">{courses.map((c) => <CourseCard course={c} level="h2" />)}</div>
+    <h2 class="mt-20 text-2xl sm:text-3xl">料金表</h2>
+    <div class="mt-6 overflow-x-auto" tabindex="0" role="region" aria-label="料金表(横にスクロールできます)">
+      <table class="w-full min-w-[44rem] border-collapse bg-paper">
+        <thead class="bg-kinari-deep"><tr>{['コース', '受講料', '別途費用', '受講時間', '日程'].map((h) => <th scope="col" class={`${cell} whitespace-nowrap`}>{h}</th>)}</tr></thead>
+        <tbody>
+          {courses.map((c) => (
+            <tr>
+              <th scope="row" class={cell}><a href={`/course/${c.slug}/`} class="text-midori underline underline-offset-4">{c.name}</a></th>
+              <td class={`${cell} whitespace-nowrap`}>{c.price || '―'}</td>
+              <td class={cell}>{c.extraFees.length ? c.extraFees.map((f) => <span class="block">{f.label} {f.price}</span>) : '―'}</td>
+              <td class={`${cell} whitespace-nowrap`}>{c.duration || '―'}</td>
+              <td class={cell}>{c.format || '―'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <Text value={page.note} class="mt-6" />
+  </div>
+</Page>

@@ -15,7 +15,7 @@ export const mediaUrl = (src: string) => (src.startsWith('/') ? MEDIA_BASE + src
 export function resolveImage(src: string) {
   let key = src;
   try { key = decodeURI(src); } catch { /* 変換できない名前はそのまま使う */ }
-  const info = manifest[key];
+  const info = manifest[key.normalize('NFC')];
   if (!info) return { src: mediaUrl(src), sources: [] };
   const srcset = (format: string) =>
     info.widths.map((w) => `${MEDIA_BASE}/_img/${info.hash}-${w}.${format} ${w}w`).join(', ');

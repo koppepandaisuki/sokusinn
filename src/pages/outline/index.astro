@@ -1,0 +1,22 @@
+---
+import Page from '@/layouts/Page.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+const page = await single('people');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo}>
+  <div class="wrap section space-y-14 sm:space-y-20">
+    {page.people.map((p) => (
+      <section class="grid gap-x-12 gap-y-6 border-t border-line pt-8 md:grid-cols-[18rem_1fr]">
+        <div>
+          <h2><span class="block font-sans text-base font-bold text-shu">{p.role}</span> <span class="mt-2 block text-3xl">{p.name}</span></h2>
+          {p.kana && <p class="text-sm text-sumi-soft">{p.kana}</p>}
+          {p.years && <p class="mt-2 text-sumi-soft">{p.years}</p>}
+          {p.image.src && <Picture src={p.image.src} alt={p.image.alt} sizes="288px" class="mt-6 w-full max-w-72" />}
+        </div>
+        <Text value={p.bio} />
+      </section>
+    ))}
+  </div>
+</Page>

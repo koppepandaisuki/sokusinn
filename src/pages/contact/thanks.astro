@@ -1,0 +1,9 @@
+---
+import Page from '@/layouts/Page.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+const page = await single('contactPage');
+---
+<Page title={page.thanksHeading} noindex cta={false} parents={[{ label: page.title, url: '/contact/' }]}>
+  <div class="wrap-narrow section"><Text value={page.thanksBody} /><p class="mt-10"><a href="/" class="btn btn-secondary">トップページへ</a></p></div>
+</Page>

@@ -1,0 +1,33 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import Page from '@/layouts/Page.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { getSchools, single, telHref } from '@/lib/content';
+import { localBusiness } from '@/lib/schema';
+export const getStaticPaths = async () => (await getSchools()).map((school) => ({ params: { slug: school.slug }, props: { school } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { school } = Astro.props;
+const parent = await single('schoolPage');
+const { orgName } = await single('site');
+const address = school.prefecture + school.address;
+const map = school.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+const description = `${orgName} ${school.name}(${address})のご案内です。${school.summary}`;
+---
+<Page title={school.name} lead={school.summary} seo={school.seo} description={description} image={school.image.src}
+  parents={[{ label: parent.title, url: '/school/' }]} schema={[localBusiness(school, orgName)]}>
+  <div class="wrap-narrow section">
+    {school.image.src && <Picture src={school.image.src} alt={school.image.alt} sizes="(min-width: 768px) 720px, 100vw" priority class="mb-10 w-full" />}
+    <Text value={school.body} class="mb-10" />
+    <dl class="spec">
+      <div><dt>所在地</dt><dd>{school.postalCode && <span class="block">〒{school.postalCode}</span>}{address}<br /><a href={map} rel="noopener" class="inline-block py-1 text-midori underline underline-offset-4">地図を開く</a></dd></div>
+      {school.instructor && <div><dt>師範</dt><dd>{school.instructor}</dd></div>}
+      {school.phones.length > 0 && <div><dt>電話</dt><dd>{school.phones.map((p) => <a href={telHref(p)} class="block py-1 text-lg font-bold text-midori underline underline-offset-4">{p}</a>)}</dd></div>}
+      {school.hours && <div><dt>受付時間</dt><dd>{school.hours}</dd></div>}
+      {school.email && <div><dt>メール</dt><dd><a href={`mailto:${school.email}`} class="inline-block py-1 text-midori underline underline-offset-4">{school.email}</a></dd></div>}
+      {school.website && <div><dt>ウェブサイト</dt><dd><a href={school.website} rel="noopener" class="inline-block py-1 text-midori underline underline-offset-4">{school.website}</a></dd></div>}
+    </dl>
+    <p class="mt-10"><a href={`/contact/?type=consultation&school=${school.slug}`} class="btn btn-primary w-full sm:w-auto">この校舎について相談する</a></p>
+    <p class="mt-6"><a href="/school/" class="more">校舎一覧へ戻る</a></p>
+  </div>
+</Page>

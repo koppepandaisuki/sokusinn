@@ -1,0 +1,14 @@
+---
+import Page from '@/layouts/Page.astro';
+import Text from '@/components/Text.astro';
+import VoiceCard from '@/components/VoiceCard.astro';
+import { getVoices, single } from '@/lib/content';
+const page = await single('voicePage');
+const voices = await getVoices();
+---
+<Page title={page.title} lead={page.lead} seo={page.seo}>
+  <div class="wrap section">
+    {voices.length ? <div class="grid items-start gap-6 md:grid-cols-2">{voices.map((v) => <VoiceCard voice={v} />)}</div> : <p>{page.empty}</p>}
+    <Text value={page.note} class="mt-10 text-sm text-sumi-soft" />
+  </div>
+</Page>

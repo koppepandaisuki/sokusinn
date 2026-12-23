@@ -1,0 +1,38 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import Page from '@/layouts/Page.astro';
+import Picture from '@/components/Picture.astro';
+import { formatDate, getColumns, single } from '@/lib/content';
+import { optimizeHtmlImages } from '@/lib/media';
+import { article } from '@/lib/schema';
+export const getStaticPaths = async () => (await getColumns()).map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { post } = Astro.props;
+const { data } = post;
+const parent = await single('columnPage');
+const { orgName } = await single('site');
+const taxonomy = await single('taxonomy');
+const category = taxonomy.categories.find((c) => c.slug === data.category);
+const tags = taxonomy.tags.filter((t) => data.tags.includes(t.slug));
+const html = optimizeHtmlImages(post.rendered?.html ?? '');
+const description = data.seo.description || data.excerpt;
+---
+<Page title={data.title} seo={data.seo} description={description} image={data.thumbnail.src} type="article"
+  parents={[{ label: parent.title, url: '/column/' }]}
+  schema={[article({ title: data.title, description, url: Astro.url.pathname, image: data.thumbnail.src || '/ogp.png', date: data.date, updated: data.updated, orgName })]}>
+  <p slot="eyebrow" class="mt-6 text-sm text-sumi-soft">
+    <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>
+    {data.updated && <span class="ml-3">更新 <time datetime={data.updated.toISOString().slice(0, 10)}>{formatDate(data.updated)}</time></span>}
+    {category && <a href={`/column/category/${category.slug}/`} class="ml-3 inline-block py-1 text-midori underline underline-offset-4">{category.name}</a>}
+  </p>
+  <article class="wrap-narrow section">
+    {data.thumbnail.src && <Picture src={data.thumbnail.src} alt={data.thumbnail.alt} sizes="(min-width: 768px) 720px, 100vw" priority class="mb-12 w-full" />}
+    <div class="prose" set:html={html} />
+    {tags.length > 0 && (
+      <ul class="mt-14 flex flex-wrap gap-2" aria-label="タグ">
+        {tags.map((t) => <li><a href={`/column/tag/${t.slug}/`} class="inline-flex min-h-11 items-center border border-line bg-paper px-4 text-sm hover:border-midori">{t.name}</a></li>)}
+      </ul>
+    )}
+    <p class="mt-10"><a href="/column/" class="more">コラム一覧へ戻る</a></p>
+  </article>
+</Page>
