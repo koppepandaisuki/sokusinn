@@ -23,7 +23,7 @@ const suffix = seo.titleSuffix || site.name;
 const fullTitle = title ? `${title} | ${suffix}` : [site.name, site.tagline].filter(Boolean).join(' | ');
 const desc = description || seo.description;
 const canonical = absolute(Astro.url.pathname);
-const ogImage = absolute(mediaUrl(image || seo.image || '/ogp.png'));
+const ogImage = absolute(mediaUrl(image || seo.image || '/ogp.jpg'));
 const hidden = noindex || !seo.indexable;
 // 文章に「</script>」が含まれていても壊れないようにする
 const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -46,7 +46,7 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#f8f4ea" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} コラム`} href="/rss.xml" />

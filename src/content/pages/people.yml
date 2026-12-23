@@ -5,13 +5,13 @@ people:
     name: 直江 敏男
     kana: ''
     years: 1941年〜2017年
-    image: { src: '', alt: '' }
+    image: { src: /uploads/people-naoe-toshio.png, alt: 直江敏男学院長 }
     bio: 台湾の「国際若石健康研究会」などで足もみを修行。その後研究を重ねて「中国足心道」を作り上げ、1991年、札幌市で中国足心道治療センターを開設しました。後に、自らの経験と技術を生かして中国足心道療術学院を設立しました。
   - role: 顧問
     name: 武田 亜水
     kana: ''
     years: 1959年 北海道生まれ
-    image: { src: '', alt: '' }
+    image: { src: /uploads/people-takeda-advisor.jpg, alt: 武田亜水顧問 }
     bio: |-
       1985年、北海道で台湾式足もみと出会い、以来、独自の整体に関する研究を重ねる。1996年に中国足心道治療センター副院長、1999年に国際若石リフレクソロジー学院副学院長を歴任。
 

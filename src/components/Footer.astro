@@ -1,5 +1,6 @@
 ---
 import { single, telHref } from '@/lib/content';
+import Picture from './Picture.astro';
 const site = await single('site');
 const nav = await single('navigation');
 const address = [site.region, site.locality, site.street].join('');
@@ -7,7 +8,9 @@ const address = [site.region, site.locality, site.street].join('');
 <footer class="bg-midori-deep text-white">
   <div class="wrap grid gap-10 py-14 lg:grid-cols-[2fr_3fr]">
     <div>
-      <p class="font-mincho text-xl font-semibold">{site.name}</p>
+      <p class="flex items-center gap-4 font-mincho text-xl font-semibold">
+        {site.icon && <Picture src={site.icon} alt="" sizes="56px" class="size-14 rounded-sm" />}{site.name}
+      </p>
       <address class="mt-4 space-y-1 text-[0.95rem] not-italic">
         <p>{site.postalCode && `〒${site.postalCode} `}{address}</p>
         {site.phone && <p>電話 <a href={telHref(site.phone)} class="inline-block py-1 text-lg font-bold underline underline-offset-4">{site.phone}</a></p>}
@@ -16,7 +19,13 @@ const address = [site.region, site.locality, site.street].join('');
       </address>
       {site.sns.length > 0 && (
         <ul class="mt-4 flex flex-wrap gap-3">
-          {site.sns.map((s) => <li><a href={s.url} rel="noopener" class="inline-flex min-h-11 items-center border border-white/60 px-4 hover:bg-white/10">{s.label}</a></li>)}
+          {site.sns.map((s) => (
+            <li>
+              {s.image
+                ? <a href={s.url} rel="noopener" class="block"><Picture src={s.image} alt={s.label} sizes="260px" class="w-65" /></a>
+                : <a href={s.url} rel="noopener" class="inline-flex min-h-11 items-center border border-white/60 px-4 hover:bg-white/10">{s.label}</a>}
+            </li>
+          ))}
         </ul>
       )}
     </div>

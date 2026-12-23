@@ -13,7 +13,7 @@ const page = await single('people');
           <h2><span class="block font-sans text-base font-bold text-shu">{p.role}</span> <span class="mt-2 block text-3xl">{p.name}</span></h2>
           {p.kana && <p class="text-sm text-sumi-soft">{p.kana}</p>}
           {p.years && <p class="mt-2 text-sumi-soft">{p.years}</p>}
-          {p.image.src && <Picture src={p.image.src} alt={p.image.alt} sizes="288px" class="mt-6 w-full max-w-72" />}
+          {p.image.src && <Picture src={p.image.src} alt={p.image.alt} sizes="288px" natural class="mt-6 max-h-80 w-auto" />}
         </div>
         <Text value={p.bio} />
       </section>

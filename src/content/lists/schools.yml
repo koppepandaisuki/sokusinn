@@ -35,6 +35,7 @@ items:
   - name: 旭川校
     slug: asahikawa
     published: true
+    image: { src: /uploads/school-asahikawa.jpg, alt: '旭川校での足もみの様子' }
     prefecture: 北海道
     address: 旭川市豊岡4条7丁目4-2
     phones: [090-8273-9650]
@@ -43,6 +44,7 @@ items:
   - name: ニセコ校
     slug: niseko
     published: true
+    image: { src: /uploads/school-niseko.jpg, alt: 'ニセコ校のスタッフ' }
     prefecture: 北海道
     address: 倶知安町南4条東5丁目1番地
     phones: [090-2052-7204]
@@ -53,6 +55,7 @@ items:
   - name: 岩手校
     slug: iwate
     published: true
+    image: { src: /uploads/school-iwate.jpg, alt: '岩手校での足もみの様子' }
     prefecture: 岩手県
     address: 胆沢郡金ヶ崎町六原東町50-69
     phones: [090-2981-8381]
@@ -63,6 +66,7 @@ items:
   - name: イーハトーブきたかみ校
     slug: ihatovkitakami
     published: true
+    image: { src: /uploads/school-ihatovkitakami.jpg, alt: 'イーハトーブきたかみ校の師範' }
     prefecture: 岩手県
     address: 胆沢郡金ヶ崎町六原東町50-69
     phones: [080-1815-2248]
@@ -76,16 +80,18 @@ items:
   - name: 那須高原校
     slug: nasukougen
     published: true
+    image: { src: /uploads/school-nasukougen.jpg, alt: '那須高原校の師範と受講生' }
     prefecture: 栃木県
     address: 那須郡那須町
     phones: [090-2423-0414]
     email: sokushisou@gmail.com
-    instructor: 尾崎元子
+    instructor: 尾崎元子(写真左側)
     summary: 少人数制で、お1人からフレックスタイムで受講できます。
     body: ご都合に合わせてフレックスタイムで講習を行っています。少人数制で、お1人からでも受講できます。お気軽にお問い合わせください。
   - name: 宇都宮校
     slug: utsunomiya
     published: true
+    image: { src: /uploads/school-utsunomiya.jpg, alt: '宇都宮校の師範' }
     prefecture: 栃木県
     address: 宇都宮市屋板町578-496
     phones: [028-666-7986, 090-4624-2556]
@@ -99,6 +105,7 @@ items:
   - name: 群馬校
     slug: gunma
     published: true
+    image: { src: /uploads/school-gunma.jpg, alt: '群馬校の師範' }
     prefecture: 群馬県
     address: 太田市西本町63-17
     phones: [090-1468-8105, 0276-32-1259]
@@ -109,6 +116,7 @@ items:
   - name: 日立校
     slug: hitachi
     published: true
+    image: { src: /uploads/school-hitachi.jpg, alt: '日立校の師範と、認定証を手にした受講生' }
     prefecture: 茨城県
     address: 日立市折笠町1-10-3 1号棟
     phones: [090-6455-1843]
@@ -119,6 +127,7 @@ items:
   - name: つくば校
     slug: tsukuba
     published: true
+    image: { src: /uploads/school-tsukuba.jpg, alt: 'つくば校の師範' }
     prefecture: 茨城県
     address: つくば市谷田部2999-18
     phones: [090-7654-3534]
@@ -130,6 +139,7 @@ items:
   - name: 南浦和校
     slug: minamiurawa
     published: true
+    image: { src: /uploads/school-minamiurawa.jpg, alt: '南浦和校での足もみの様子' }
     prefecture: 埼玉県
     address: さいたま市南区南浦和
     phones: [090-1792-1608]
@@ -140,6 +150,9 @@ items:
   - name: 東京町田校
     slug: tokyo-machida
     published: true
+    image: { src: /uploads/school-tokyo-machida.jpg, alt: '東京町田校での足もみの様子' }
+    gallery:
+      - { src: /uploads/school-tokyo-machida-2.jpg, alt: 反射区の図の前に立つ東京町田校の師範 }
     prefecture: 東京都
     address: 町田市本町田1057-5
     phones: [090-2981-8381]
@@ -160,6 +173,7 @@ items:
   - name: 名古屋校
     slug: nagoya
     published: true
+    image: { src: /uploads/school-nagoya.jpg, alt: '名古屋校の師範' }
     prefecture: 愛知県
     address: 名古屋市名東区藤見が丘59番地 政美マンション407
     phones: [052-726-9966]
@@ -174,6 +188,7 @@ items:
   - name: 京都校
     slug: kyoto
     published: true
+    image: { src: /uploads/school-kyoto.jpg, alt: '京都校の師範' }
     prefecture: 京都府
     postalCode: 616-8357
     address: 京都市右京区嵯峨天龍寺椎野町14-7
@@ -184,6 +199,7 @@ items:
   - name: 姫路校
     slug: himeji
     published: true
+    image: { src: /uploads/school-himeji.jpg, alt: '姫路校の師範' }
     prefecture: 兵庫県
     address: 姫路市別所町
     phones: [090-9163-4561]
@@ -191,6 +207,7 @@ items:
   - name: 丸亀校
     slug: marugame
     published: true
+    image: { src: /uploads/school-marugame.jpg, alt: '丸亀校の師範' }
     prefecture: 香川県
     address: 丸亀市大手町1丁目3番1-801号 サンハイツ大手町
     phones: [090-2862-2335]
@@ -204,6 +221,7 @@ items:
   - name: 佐世保校
     slug: sasebo
     published: true
+    image: { src: /uploads/school-sasebo.jpg, alt: '佐世保校の師範' }
     prefecture: 長崎県
     address: 佐世保市大宮町22-19
     phones: [0956-76-7444]

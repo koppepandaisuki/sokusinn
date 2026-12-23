@@ -3,7 +3,7 @@ hero:
     リフレクソロジストの
     プロを養成
   body: 中国伝統医学から発展し、西洋医学の解剖学的反射区理論と血液循環理論を取り入れた施術「中国足心道」。その理論と技術を、短期で学べる学院です。
-  image: { src: '', alt: '' }
+  image: { src: /uploads/site-hero.jpg, alt: 足もみの施術をしている手もと }
   ctas:
     - { label: 資料を請求する, url: '/contact/?type=brochure' }
     - { label: 無料で相談する, url: '/contact/?type=consultation' }

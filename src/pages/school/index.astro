@@ -1,5 +1,6 @@
 ---
 import Page from '@/layouts/Page.astro';
+import Picture from '@/components/Picture.astro';
 import Text from '@/components/Text.astro';
 import { getSchools, single, telHref } from '@/lib/content';
 import { localBusiness } from '@/lib/schema';
@@ -25,7 +26,8 @@ const { orgName } = await single('site');
         <h2 class="border-b-2 border-midori pb-3 text-2xl">{g.name}</h2>
         <ul class="divide-y divide-line">
           {g.items.map((s) => (
-            <li class="grid gap-x-8 gap-y-2 py-7 md:grid-cols-[14rem_1fr_auto]">
+            <li class="grid gap-x-8 gap-y-2 py-7 md:grid-cols-[9rem_13rem_1fr_auto]">
+              {s.image.src ? <Picture src={s.image.src} alt="" sizes="144px" class="mb-2 aspect-[4/3] w-36 object-cover object-[50%_25%]" /> : <span class="hidden md:block" />}
               <h3 class="text-xl"><a href={`/school/${s.slug}/`} class="text-midori underline decoration-1 underline-offset-4 hover:decoration-2">{s.name}</a></h3>
               <div>
                 {s.summary && <p>{s.summary}</p>}

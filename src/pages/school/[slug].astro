@@ -17,7 +17,8 @@ const description = `${orgName} ${school.name}(${address})のご案内です。$
 <Page title={school.name} lead={school.summary} seo={school.seo} description={description} image={school.image.src}
   parents={[{ label: parent.title, url: '/school/' }]} schema={[localBusiness(school, orgName)]}>
   <div class="wrap-narrow section">
-    {school.image.src && <Picture src={school.image.src} alt={school.image.alt} sizes="(min-width: 768px) 720px, 100vw" priority class="mb-10 w-full" />}
+    {school.image.src && <Picture src={school.image.src} alt={school.image.alt} sizes="(min-width: 768px) 720px, 100vw" priority class="mb-6 max-h-[32rem] w-auto" natural />}
+    {school.gallery.map((g) => g.src && <Picture src={g.src} alt={g.alt} sizes="(min-width: 768px) 720px, 100vw" class="mb-6 max-h-[32rem] w-auto" natural />)}
     <Text value={school.body} class="mb-10" />
     <dl class="spec">
       <div><dt>所在地</dt><dd>{school.postalCode && <span class="block">〒{school.postalCode}</span>}{address}<br /><a href={map} rel="noopener" class="inline-block py-1 text-midori underline underline-offset-4">地図を開く</a></dd></div>

@@ -88,7 +88,7 @@ export const collections = {
     items: list(z.object({
       name: required('校舎名'), slug, published: flag(true), headquarters: flag(false),
       prefecture: required('都道府県'), address: text, postalCode: text, phones: list(z.string()),
-      email: text, website: text, instructor: text, summary: text, body: text, hours: text, mapUrl: text, image, seo,
+      email: text, website: text, instructor: text, summary: text, body: text, hours: text, mapUrl: text, image, gallery: list(image), seo,
     })).superRefine(uniqueSlugs),
   })),
   voices: file('lists', 'voices', z.object({
@@ -103,9 +103,9 @@ export const collections = {
 
   /* サイト設定 */
   site: file('settings', 'site', z.object({
-    name: required('サイト名'), tagline: text, logo: image, orgName: required('運営者名'),
+    name: required('サイト名'), tagline: text, logo: image, icon: text, orgName: required('運営者名'),
     phone: text, hours: text, email: text, postalCode: text, region: text, locality: text, street: text,
-    sns: list(link), footerNote: text, trademark: text,
+    sns: list(link.extend({ image: text })), footerNote: text, trademark: text,
   })),
   navigation: file('settings', 'navigation', z.object({ header: list(link), footer: list(link) })),
   banner: file('settings', 'banner', z.object({ enabled: flag(false), text, url: text, start: optionalDate, end: optionalDate })),

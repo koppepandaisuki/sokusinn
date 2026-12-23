@@ -4,7 +4,6 @@ import ColumnList from '@/components/ColumnList.astro';
 import CourseCard from '@/components/CourseCard.astro';
 import CtaBand from '@/components/CtaBand.astro';
 import Picture from '@/components/Picture.astro';
-import SoleArt from '@/components/SoleArt.astro';
 import Text from '@/components/Text.astro';
 import VoiceCard from '@/components/VoiceCard.astro';
 import { getColumns, getCourses, getSchools, getVoices, single } from '@/lib/content';
@@ -28,9 +27,7 @@ const prefectures = [...new Set(schools.map((s) => s.prefecture))].map((name) =>
           {hero.ctas.map((c, i) => <a href={c.url} class:list={['btn', styles[i] ?? 'btn-outline']}>{c.label}</a>)}
         </div>
       </div>
-      {hero.image.src
-        ? <Picture src={hero.image.src} alt={hero.image.alt} sizes="(min-width: 1024px) 520px, 100vw" priority class="w-full object-cover" />
-        : <SoleArt class="mx-auto w-full max-w-md lg:max-w-none" />}
+      {hero.image.src && <Picture src={hero.image.src} alt={hero.image.alt} sizes="(min-width: 1024px) 520px, 100vw" priority class="aspect-[4/3] w-full rounded-sm object-cover" />}
     </div>
   </section>
 

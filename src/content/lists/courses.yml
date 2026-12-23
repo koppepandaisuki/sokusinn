@@ -25,7 +25,7 @@ items:
       - title: 実技
         body: 63カ所の反射区のもみ方を、マンツーマンで学びます。
     note: 短期集中コース、フレックスコースのどちらも講習内容は同じです。
-    image: { src: '', alt: '' }
+    image: { src: /uploads/course-sokushindou-course.jpg, alt: 足もみの実技の手もと }
     seo: { title: '', description: 63カ所の反射区の理論と実技をマンツーマンで学ぶ、30時間のコースです。受講料、日程、講習内容をご案内します。, image: '' }
   - name: 上級実践コース(家庭でできる足もみ)
     slug: athome-course
@@ -39,5 +39,5 @@ items:
     body: 短時間でポイントを重点的に学ぶため、まとまった時間が取りにくい方にも受講していただけます。
     curriculum: []
     note: 上級実践コースの受講後に中国足心道コースの受講を希望される場合は、受講料の割引があります。
-    image: { src: '', alt: '' }
+    image: { src: /uploads/course-athome-course.jpg, alt: 足もみの実技の手もと }
     seo: { title: '', description: ご家族や身近な方への足もみを、2日間・8時間で学ぶ実践講座です。受講料と内容をご案内します。, image: '' }
