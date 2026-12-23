@@ -7,6 +7,7 @@
     <title>管理画面 | 中国足心道療術学院</title>
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+    <style>[class*=LoginButton] > span:first-child{display:none}</style>
   </head>
   <body>
     <noscript>管理画面を使うには、ブラウザのJavaScriptを有効にしてください。</noscript>
@@ -17,7 +18,9 @@
     <script>
       // 認証の接続先は、いま開いているドメイン(pages.dev / 独自ドメイン)に自動で合わせる
       CMS.registerPreviewStyle('body{font-family:sans-serif;line-height:1.9;padding:1rem;color:#26231f}img{max-width:100%;height:auto}', { raw: true });
-      CMS.init({ config: { backend: { base_url: location.origin } } });
+      const ja = CMS.getLocale('ja');
+      CMS.registerLocale('ja', { ...ja, auth: { ...ja.auth, loginWithGitHub: 'IDとパスワードでログイン' } });
+      CMS.init({ config: { backend: { base_url: location.origin, api_root: location.origin + '/cms/api' } } });
     </script>
   </body>
 </html>

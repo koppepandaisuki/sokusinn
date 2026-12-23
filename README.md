@@ -8,7 +8,7 @@ Astro(静的出力)+ Cloudflare Pages + Decap CMS のサイトです。ページ
 - [公開前チェックリスト](#公開前チェックリスト)
 - [セットアップ(開発者向け)](#セットアップ開発者向け)
 - [Cloudflare Pages の設定](#cloudflare-pages-の設定)
-- [GitHub OAuth の設定](#github-oauth-の設定)
+- [管理画面のログイン設定](#管理画面のログイン設定)
 - [お問い合わせフォームの設定](#お問い合わせフォームの設定)
 
 ---
@@ -18,9 +18,9 @@ Astro(静的出力)+ Cloudflare Pages + Decap CMS のサイトです。ページ
 ### ログイン
 
 1. `https://(サイトのドメイン)/admin/` を開きます。
-2. 「GitHub でログインする」を押し、GitHubアカウントで許可します。
+2. 「IDとパスワードでログイン」を押し、開いた小さな画面に、管理者から受け取ったIDとパスワードを入力します。
 
-編集者には1人ずつGitHubアカウントが必要です。管理者が、このリポジトリの「Settings」→「Collaborators」から招待し、書き込み権限を付けてください。
+ログインは12時間で切れます。長く作業するときは、こまめに保存してください。IDとパスワードは全員で共通のため、誰が編集したかは記録に残りません。
 
 ### どこで何を編集するか
 
@@ -84,7 +84,7 @@ npm run dev
 ### 構成
 
 ```
-functions/oauth/      CMSのGitHubログイン
+functions/cms/        管理画面のログインと、GitHubとの通信の中継
 functions/api/        お問い合わせ送信(Turnstile検証+メール通知)
 public/admin/         Decap CMS(config.yml が入力項目の定義)
 public/uploads/       CMSの画像
@@ -122,8 +122,9 @@ Cloudflareのダッシュボードで「Workers & Pages」→「Create」→「P
 | 名前 | 種類 | 内容 |
 |---|---|---|
 | `SITE_URL` | 変数 | 独自ドメインへ切り替えるときだけ設定(例: `https://sokusinn.com`)。未設定なら `https://sokusinn.pages.dev` |
-| `GITHUB_CLIENT_ID` | 変数 | GitHub OAuth App の Client ID |
-| `GITHUB_CLIENT_SECRET` | シークレット | GitHub OAuth App の Client secret |
+| `CMS_USERNAME` | シークレット | 管理画面のID |
+| `CMS_PASSWORD` | シークレット | 管理画面のパスワード |
+| `GITHUB_TOKEN` | シークレット | 記事の保存に使うGitHubのキー([作り方](#管理画面のログイン設定)) |
 | `PUBLIC_TURNSTILE_SITE_KEY` | 変数 | Turnstile のサイトキー |
 | `TURNSTILE_SECRET_KEY` | シークレット | Turnstile のシークレットキー |
 | `CF_ACCOUNT_ID` | 変数 | Cloudflare のアカウントID |
@@ -139,22 +140,26 @@ Cloudflareのダッシュボードで「Workers & Pages」→「Create」→「P
 
 ---
 
-## GitHub OAuth の設定
+## 管理画面のログイン設定
 
-1. GitHubの「Settings」→「Developer settings」→「OAuth Apps」→「New OAuth App」を開きます。
-2. 次のように入力します。
+管理画面はIDとパスワードでログインします。記事の保存には、サーバー側だけで使うGitHubのキー(Fine-grained personal access token)が必要です。
+
+1. GitHubの「Settings」→「Developer settings」→「Personal access tokens」→「Fine-grained tokens」→「Generate new token」を開きます。
+2. 次のように設定します。
 
    | 項目 | 値 |
    |---|---|
-   | Application name | 中国足心道療術学院 CMS(任意) |
-   | Homepage URL | `https://(サイトのドメイン)` |
-   | Authorization callback URL | `https://(サイトのドメイン)/oauth/callback` |
+   | Token name | `sokusinn-cms`(任意) |
+   | Expiration | 期限(切れると保存できなくなるので、控えておく) |
+   | Repository access | 「Only select repositories」で**このリポジトリだけ**を選ぶ |
+   | Permissions | Repository permissions の **Contents** を「Read and write」にする。ほかは付けない |
 
-3. 「Generate a new client secret」でシークレットを作り、Client ID とともに Cloudflare Pages に登録して再デプロイします。
+3. Cloudflare Pages に `GITHUB_TOKEN`、`CMS_USERNAME`、`CMS_PASSWORD` を登録し、再デプロイします。
 
-- 登録できる戻り先(callback URL)は1つです。`pages.dev` から独自ドメインに切り替えるときは、上の2つのURLも直してください。
-- プレビュー用のURL(ブランチごとのURL)からはログインできません。
-- リポジトリを非公開にした場合は、`public/admin/config.yml` の `auth_scope` を `repo` に変えます。
+- **パスワードの変更**は、`CMS_PASSWORD` を書き換えて再デプロイします。ログイン中の人も全員ログアウトされます。
+- **IDやサイト名と同じパスワードは避けてください。** 管理画面のURLは誰でも開けるため、推測されると第三者がサイトを書き換えられます。
+- 管理画面から変更できるのは `src/content/` と `public/uploads/` だけです(`functions/cms/api` で制限)。不正に書き換えられても、GitHubの履歴から元に戻せます。
+- リポジトリ名や本番ブランチを変えるときは、`public/admin/config.yml` と `functions/cms/api/[[path]].ts` の両方を直します。
 
 ---
 

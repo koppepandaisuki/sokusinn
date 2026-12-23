@@ -4,9 +4,8 @@ backend:
   repo: koppepandaisuki/sokusinn
   branch: main
   # base_url は admin/index.html で、開いているドメインに自動設定される
-  auth_endpoint: oauth/auth
-  # リポジトリを非公開(private)にした場合は repo に変更する
-  auth_scope: public_repo
+  # api_root も同様。GitHubとの通信は functions/cms/api が中継する
+  auth_endpoint: cms/login
   commit_messages:
     create: 'CMS: {{collection}}「{{slug}}」を作成'
     update: 'CMS: {{collection}}「{{slug}}」を更新'
