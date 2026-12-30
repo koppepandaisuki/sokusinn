@@ -64,7 +64,7 @@ const featurePhoto = courses.find((c) => c.image.src)?.image;
   {posts.length > 0 && (
     <section class="wrap section" aria-labelledby="columns-heading">
       <SectionHead id="columns-heading" title={home.columns.heading} body={home.columns.body} link={{ label: '一覧を見る', url: '/column/' }} />
-      <NewsList posts={posts} />
+      <NewsList posts={posts} flush={!home.columns.body} />
     </section>
   )}
 

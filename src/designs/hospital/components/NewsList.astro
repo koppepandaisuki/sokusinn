@@ -2,12 +2,13 @@
 /** 日付・分類・題名を1行ずつ並べる一覧 */
 import { formatDateShort, single, type Column } from '@/lib/content';
 import Picture from '@/components/Picture.astro';
-interface Props { posts: Column[]; detailed?: boolean }
-const { posts, detailed = false } = Astro.props;
+/** flush: 見出しの線のすぐ下に続けて置く */
+interface Props { posts: Column[]; detailed?: boolean; flush?: boolean }
+const { posts, detailed = false, flush = false } = Astro.props;
 const { categories } = await single('taxonomy');
 const categoryName = (slug: string) => categories.find((c) => c.slug === slug)?.name;
 ---
-<ul class="border-t border-line">
+<ul class={flush ? '-mt-8 lg:-mt-10' : 'border-t border-line'}>
   {posts.map(({ data }) => (
     <li class="border-b border-line">
       <a href={`/column/${data.slug}/`} class:list={['group flex items-start gap-5 hover:bg-beige sm:px-4', detailed ? 'py-6' : 'py-4']}>
