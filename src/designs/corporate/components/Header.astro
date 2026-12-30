@@ -52,7 +52,7 @@ const chevron = 'size-2.5 shrink-0 text-accent transition-transform group-open:r
   </div>
   <nav aria-label="メインメニュー" class="hidden lg:block" id="global-nav">
     <div class="wrap flex items-center justify-between gap-8">
-      <ul class="flex gap-8 xl:gap-10">
+      <ul class="flex gap-5 text-[0.9rem] whitespace-nowrap xl:gap-10 xl:text-base">
         {groups.map((g) => (
           <li>
             {g.children.length + (g.regions?.length ?? 0) > 0 ? (
@@ -60,7 +60,7 @@ const chevron = 'size-2.5 shrink-0 text-accent transition-transform group-open:r
                 <summary class:list={['flex h-15 cursor-pointer list-none items-center gap-2 border-b-2 border-transparent pt-0.5 font-medium group-open:border-accent hover:text-accent [&::-webkit-details-marker]:hidden', inside(g) && 'border-ink!']}>
                   {g.label}<svg viewBox="0 0 12 12" class={chevron} aria-hidden="true"><path d="M1 3.500l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
                 </summary>
-                <div class="absolute inset-x-0 top-full border-t border-line bg-sand">
+                <div class="absolute inset-x-0 top-full border-t border-line bg-sand text-base whitespace-normal">
                   <div class="wrap grid grid-cols-[3fr_8fr] gap-16 py-12">
                     <div>
                       <p class="text-2xl font-medium">{g.label}</p>

@@ -12,7 +12,7 @@ const { orgName } = await single('site');
 ---
 <Page title={page.title} lead={page.lead} seo={page.seo} schema={schools.map((s) => localBusiness(s, orgName))} wide>
   <nav aria-label="地域から探す">
-    <ul class="grid grid-cols-3 gap-px border border-line bg-line lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+    <ul class="grid grid-cols-3 gap-px border border-line bg-line max-lg:[&>li:last-child:nth-child(3n+2)]:col-span-2 max-lg:[&>li:last-child:nth-child(3n+1)]:col-span-3 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
       {groups.map((g, i) => <li><a href={`#area-${i}`} class="grid min-h-13 place-content-center bg-white px-2 text-center text-[0.95rem] leading-snug font-bold text-green hover:bg-green-pale">{g.name}</a></li>)}
     </ul>
   </nav>

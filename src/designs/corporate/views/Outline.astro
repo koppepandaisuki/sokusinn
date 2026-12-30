@@ -17,7 +17,7 @@ const toc = [...page.people.map((p, i) => ({ label: p.role, id: `person-${i + 1}
           {(p.kana || p.years) && <p class="mt-1 text-sm text-ink-soft">{[p.kana, p.years].filter(Boolean).join(' ')}</p>}
           <Text value={p.bio} class="mt-5" />
         </div>
-        {p.image.src && <Picture src={p.image.src} alt={p.image.alt} sizes="144px" class="aspect-square w-32 object-cover object-top max-sm:row-start-1 sm:w-36" />}
+        {p.image.src && <Picture src={p.image.src} alt={p.image.alt} sizes="144px" class="aspect-square w-32 object-cover object-top max-sm:order-first sm:w-36" />}
       </section>
     ))}
     <section id="overview"><h2 class="h2">学院概要</h2><div class="mt-6"><Overview /></div></section>

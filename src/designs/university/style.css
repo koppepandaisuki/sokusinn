@@ -49,9 +49,9 @@
   .h3 { @apply text-lg text-green sm:text-xl; }
 
   .spec { @apply border-t border-line; }
-  .spec > div { @apply grid border-b border-line sm:grid-cols-[11rem_1fr]; }
-  .spec dt { @apply bg-green-pale px-4 py-2 font-bold sm:px-5 sm:py-4; }
-  .spec dd { @apply px-4 py-3.5 sm:px-6 sm:py-4; }
+  .spec > div { @apply grid grid-cols-[6.5rem_1fr] border-b border-line sm:grid-cols-[11rem_1fr]; }
+  .spec dt { @apply bg-green-pale px-3 py-3 text-sm leading-7 font-bold sm:px-5 sm:py-4 sm:text-base; }
+  .spec dd { @apply px-3.5 py-3 sm:px-6 sm:py-4; }
 
   .notice { @apply bg-ivory px-5 py-4 sm:px-6; }
 
