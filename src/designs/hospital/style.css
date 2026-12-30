@@ -25,7 +25,7 @@
   html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { @apply bg-white pb-14 font-sans text-ink antialiased lg:pb-0; line-height: 1.85; overflow-wrap: anywhere; line-break: strict; }
-  h1, h2, h3 { @apply font-semibold; line-height: 1.5; letter-spacing: 0.03em; word-break: auto-phrase; }
+  h1, h2, h3 { @apply font-semibold; line-height: 1.5; letter-spacing: 0.03em; word-break: auto-phrase; text-wrap: pretty; }
   img { height: auto; }
   :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; border-radius: 2px; }
 }

@@ -28,7 +28,7 @@ const { orgName } = await single('site');
       <ul class="mt-6 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:mt-0 lg:gap-x-9">
         {g.schools.map((s) => (
           <li>
-            <SchoolCard school={s} sizes="(min-width: 640px) 320px, 50vw" />
+            <SchoolCard school={s} ratio="aspect-square" sizes="(min-width: 640px) 320px, 50vw" />
             {s.phones[0] && <a href={telHref(s.phones[0])} class="mt-1 inline-block py-1 text-sm tabular-nums text-bronze" aria-label={`${s.name}に電話する ${s.phones[0]}`}>{s.phones[0]}</a>}
             {s.summary && <p class="mt-1 text-xs leading-relaxed">{s.summary}</p>}
           </li>
