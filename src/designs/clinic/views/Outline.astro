@@ -9,7 +9,7 @@ const page = await single('people');
   <div class="mx-auto max-w-[60rem] space-y-20 lg:space-y-28">
     {page.people.map((p) => (
       <section class="grid gap-x-16 gap-y-8 md:grid-cols-[17rem_1fr]">
-        <div class:list={['grid place-items-center self-start bg-shell', p.image.src ? 'p-8' : 'max-md:hidden aspect-square']}>
+        <div class:list={['grid place-items-center self-start', p.image.src ? 'bg-shell p-8' : 'max-md:hidden']}>
           {p.image.src && <Picture src={p.image.src} alt={p.image.alt} sizes="208px" natural class="mx-auto max-h-72 w-auto" />}
         </div>
         <div>
