@@ -1,0 +1,68 @@
+---
+import { single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+import PhoneIcon from './PhoneIcon.astro';
+const site = await single('site');
+const nav = await single('navigation');
+const { hero } = await single('home');
+const path = Astro.url.pathname;
+const current = (url: string) => (path.startsWith(url) && url !== '/' ? 'page' : undefined);
+// 上部のメニューに入っていないページ(創始者・運営体制など)は、ロゴの横の小さいリンクとして補う
+const extra = nav.footer.filter((n) => !nav.header.some((h) => h.url === n.url) && !/^\/(contact|privacy|legal)\//.test(n.url));
+---
+<header class="sticky top-0 z-40 bg-white max-lg:border-b max-lg:border-line lg:-top-24">
+  <div class="flex h-16 items-center justify-between lg:h-24">
+    <a href="/" class="flex h-full min-w-0 items-center pl-5 text-lg font-bold sm:pl-8 xl:pl-10">
+      {site.logo.src
+        ? <Picture src={site.logo.src} alt={site.logo.alt || site.name} sizes="336px" priority class="w-full max-w-60 lg:max-w-72 xl:max-w-84" />
+        : site.name}
+    </a>
+    <div class="hidden h-full items-center lg:flex">
+      <div class="hidden px-7 text-right leading-snug xl:block">
+        <ul class="flex justify-end gap-5 text-[0.8125rem]">{extra.map((n) => <li><a href={n.url} aria-current={current(n.url)} class="inline-block py-1 hover:text-link hover:underline hover:underline-offset-4">{n.label}</a></li>)}</ul>
+        {site.phone && <p class="text-[0.8125rem] whitespace-nowrap"><a href={telHref(site.phone)} class="mr-2 inline-flex items-center gap-1.5 text-xl font-bold tabular-nums"><PhoneIcon class="size-4 text-green" />{site.phone}</a>{site.hours}</p>}
+      </div>
+      <ul class="flex h-full">
+        {hero.ctas.map((c, i) => (
+          <li><a href={c.url} class:list={['grid h-full w-32 place-content-center border-l px-2 text-center text-sm leading-snug font-bold [word-break:auto-phrase] xl:w-36', i === hero.ctas.length - 1 ? 'border-green bg-green text-white hover:bg-green-deep' : 'border-line bg-ivory text-green hover:bg-ivory-deep']}>{c.label}</a></li>
+        ))}
+      </ul>
+    </div>
+    <details class="group h-full shrink-0 lg:hidden" id="mobile-menu">
+      <summary class="grid h-full w-16 cursor-pointer list-none place-content-center gap-1.5 bg-green text-center text-white [&::-webkit-details-marker]:hidden">
+        <svg viewBox="0 0 24 24" class="mx-auto size-6" aria-hidden="true"><path class="group-open:hidden" d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" /><path class="hidden group-open:block" d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2.4" /></svg>
+        <span class="text-[0.6875rem] leading-none font-bold"><span class="group-open:hidden">メニュー</span><span class="hidden group-open:inline">閉じる</span></span>
+      </summary>
+      <nav aria-label="メニュー" class="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto bg-green pb-32 text-white">
+        <ul class="grid grid-cols-2 border-b border-white/30">
+          {[...nav.header, ...extra].map((n) => (
+            <li class="border-t border-white/30 odd:border-r odd:last:col-span-2"><a href={n.url} aria-current={current(n.url)} class="tri flex min-h-16 items-center gap-2.5 px-4 py-3 text-[0.95rem] leading-snug font-bold aria-[current=page]:bg-green-deep">{n.label}</a></li>
+          ))}
+        </ul>
+        <div class="grid gap-3 px-5 pt-6">
+          {hero.ctas.map((c) => <a href={c.url} class="btn btn-white">{c.label}</a>)}
+          {site.phone && <p class="pt-3 text-center text-sm"><a href={telHref(site.phone)} class="flex items-center justify-center gap-2 py-1 text-2xl font-bold tabular-nums"><PhoneIcon class="size-5" />{site.phone}</a>{site.hours}</p>}
+        </div>
+      </nav>
+    </details>
+  </div>
+  <nav aria-label="メインメニュー" class="hidden bg-green text-white lg:block">
+    <ul class="mx-auto flex max-w-[76rem] px-8">
+      {nav.header.map((n) => (
+        <li class="flex-auto"><a href={n.url} aria-current={current(n.url)} class="flex h-14 items-center justify-center px-3 font-bold hover:bg-green-deep aria-[current=page]:bg-white aria-[current=page]:text-green">{n.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+<script>
+  const menu = document.getElementById('mobile-menu') as HTMLDetailsElement | null;
+  menu?.addEventListener('toggle', () => { document.documentElement.style.overflow = menu.open ? 'hidden' : ''; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+  // メニューを開いたまま画面を広げたときに、スクロールできなくなるのを防ぐ
+  matchMedia('(width >= 64rem)').addEventListener('change', () => { if (menu) menu.open = false; });
+</script>

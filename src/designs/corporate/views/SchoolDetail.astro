@@ -1,0 +1,44 @@
+---
+import Page from '../Page.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { type School, getSchools, single, telHref } from '@/lib/content';
+import { localBusiness } from '@/lib/schema';
+interface Props { school: School }
+const { school } = Astro.props;
+const parent = await single('schoolPage');
+const { orgName } = await single('site');
+const address = school.prefecture + school.address;
+const map = school.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+const description = `${orgName} ${school.name}(${address})のご案内です。${school.summary}`;
+const photos = [school.image, ...school.gallery].filter((p) => p.src);
+const nearby = (await getSchools()).filter((s) => s.prefecture === school.prefecture && s.slug !== school.slug);
+---
+<Page title={school.name} lead={school.summary} seo={school.seo} description={description} image={school.image.src}
+  parents={[{ label: parent.title, url: '/school/' }]} schema={[localBusiness(school, orgName)]} wide>
+  <div class:list={['grid gap-10 lg:gap-16', photos.length > 0 ? 'lg:grid-cols-2' : 'max-w-[54rem]']}>
+    {photos.length > 0 && (
+      <div class="grid gap-5 self-start">
+        {photos.map((p, i) => <Picture src={p.src} alt={p.alt} sizes="(min-width: 1024px) 580px, 100vw" priority={i === 0} natural class="max-h-[34rem] w-full object-cover object-[50%_25%]" />)}
+      </div>
+    )}
+    <div>
+      {school.body && school.body !== school.summary && <Text value={school.body} class="mb-10" />}
+      <dl class="spec">
+        <div><dt>所在地</dt><dd>{school.postalCode && <span class="block">〒{school.postalCode}</span>}{address}<br /><a href={map} rel="noopener" class="link inline-block py-1">地図を開く</a></dd></div>
+        {school.instructor && <div><dt>師範</dt><dd>{school.instructor}</dd></div>}
+        {school.phones.length > 0 && <div><dt>電話</dt><dd>{school.phones.map((p) => <a href={telHref(p)} class="block text-lg font-medium tabular-nums hover:text-accent">{p}</a>)}</dd></div>}
+        {school.hours && <div><dt>受付時間</dt><dd>{school.hours}</dd></div>}
+        {school.email && <div><dt>メール</dt><dd><a href={`mailto:${school.email}`} class="link inline-block py-0.5">{school.email}</a></dd></div>}
+        {school.website && <div><dt>ウェブサイト</dt><dd><a href={school.website} rel="noopener" class="link inline-block py-0.5">{school.website}</a></dd></div>}
+      </dl>
+      <a href={`/contact/?type=consultation&school=${school.slug}`} class="go btn btn-primary mt-10 w-full sm:w-96">この校舎について相談する</a>
+    </div>
+  </div>
+  {nearby.length > 0 && (
+    <section class="split mt-16 lg:mt-24">
+      <h2 class="h2">{school.prefecture}のほかの校舎</h2>
+      <ul class="grid gap-x-10 border-t border-ink sm:grid-cols-2">{nearby.map((s) => <li class="border-b border-line"><a href={`/school/${s.slug}/`} class="go flex min-h-16 items-center justify-between gap-5 font-medium hover:text-accent">{s.name}</a></li>)}</ul>
+    </section>
+  )}
+</Page>

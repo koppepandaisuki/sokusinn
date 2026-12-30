@@ -1,0 +1,16 @@
+---
+import './style.css';
+import type { ComponentProps } from 'astro/types';
+import Document from '@/components/Document.astro';
+import Banner from './components/Banner.astro';
+import Header from './components/Header.astro';
+import Footer from './components/Footer.astro';
+type Props = Omit<ComponentProps<typeof Document>, 'themeColor'>;
+---
+<Document {...Astro.props} themeColor="#ffffff">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-4 focus:py-3">本文へ移動</a>
+  <Banner />
+  <Header />
+  <main id="main" tabindex="-1" class="outline-none focus-visible:shadow-none focus-visible:outline-none"><slot /></main>
+  <Footer />
+</Document>

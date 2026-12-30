@@ -1,0 +1,23 @@
+---
+/** 下層ページの最後に、あわせて読まれるページを大きな行で並べる */
+import { single } from '@/lib/content';
+import IndexRows from './IndexRows.astro';
+const path = Astro.url.pathname;
+const map: [RegExp, string[]][] = [
+  [/^\/history\//, ['/outline/', '/course/']],
+  [/^\/outline\//, ['/history/', '/school/']],
+  [/^\/course\//, ['/school/', '/qa/']],
+  [/^\/school\//, ['/course/', '/qa/']],
+  [/^\/voice-of-students\//, ['/course/', '/school/']],
+  [/^\/column\//, ['/history/', '/course/']],
+  [/^\/qa\//, ['/course/', '/school/']],
+];
+const urls = map.find(([re]) => re.test(path))?.[1] ?? [];
+const nav = await single('navigation');
+const items = urls.map((u) => nav.footer.find((n) => n.url === u)).filter((n) => n !== undefined);
+---
+{items.length > 0 && (
+  <section class="wrap pb-20 lg:pb-28" aria-label="関連ページ">
+    <IndexRows items={items} />
+  </section>
+)}

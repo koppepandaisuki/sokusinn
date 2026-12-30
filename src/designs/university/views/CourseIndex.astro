@@ -1,0 +1,18 @@
+---
+import Page from '../Page.astro';
+import CourseCompare from '../components/CourseCompare.astro';
+import Flow from '../components/Flow.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+const page = await single('coursePage');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} wide>
+  <CourseCompare level="h2" />
+  <Text value={page.note} class="notice mt-6" />
+  {page.flow.length > 0 && (
+    <section class="mt-14" aria-labelledby="flow">
+      <h2 id="flow" class="band mb-7">受講までの流れ</h2>
+      <div class="max-lg:bg-ivory max-lg:p-3"><Flow /></div>
+    </section>
+  )}
+</Page>

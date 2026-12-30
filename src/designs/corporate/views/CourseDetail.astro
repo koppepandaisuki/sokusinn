@@ -1,0 +1,45 @@
+---
+import Page from '../Page.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { type Course, paragraphs, single } from '@/lib/content';
+interface Props { course: Course }
+const { course } = Astro.props;
+const parent = await single('coursePage');
+// 1行に1つずつ書かれた内容は箇条書きにする
+const lines = (value: string) => value.split('\n').map((l) => l.trim()).filter(Boolean);
+const notes = [course.note, parent.note].flatMap(paragraphs);
+const toc = [
+  ...(course.body ? [{ label: 'コースの概要', id: 'about' }] : []),
+  { label: '料金と日程', id: 'fees' },
+  ...(course.curriculum.length ? [{ label: '講習の内容', id: 'curriculum' }] : []),
+];
+---
+<Page title={course.name} lead={course.summary} seo={course.seo} image={course.image.src} parents={[{ label: parent.title, url: '/course/' }]} toc={toc}>
+  {course.image.src && <Picture src={course.image.src} alt={course.image.alt} sizes="(min-width: 1024px) 860px, 100vw" priority class="mb-12 aspect-[2/1] w-full object-cover lg:mb-16" />}
+  <div class="space-y-14 lg:space-y-20">
+    {course.body && <section id="about"><h2 class="h2">コースの概要</h2><Text value={course.body} class="mt-6" /></section>}
+    <section id="fees">
+      <h2 class="h2">料金と日程</h2>
+      <dl class="spec mt-6">
+        {course.price && <div><dt>受講料</dt><dd class="text-2xl leading-snug font-medium">{course.price}</dd></div>}
+        {course.extraFees.map((f) => <div><dt>{f.label}</dt><dd>{f.price}</dd></div>)}
+        {course.duration && <div><dt>受講時間</dt><dd>{course.duration}</dd></div>}
+        {course.format && <div><dt>日程</dt><dd>{course.format}</dd></div>}
+        {course.target && <div><dt>対象</dt><dd>{course.target}</dd></div>}
+      </dl>
+      {notes.length > 0 && <ul class="mt-6 list-disc space-y-1.5 pl-5 text-[0.95rem]">{notes.map((n) => <li class="whitespace-pre-line">{n}</li>)}</ul>}
+    </section>
+    {course.curriculum.length > 0 && (
+      <section id="curriculum">
+        <h2 class="h2">講習の内容</h2>
+        <dl class="spec mt-6">
+          {course.curriculum.map((c) => (
+            <div><dt>{c.title}</dt><dd>{lines(c.body).length > 1 ? <ul class="space-y-1.5">{lines(c.body).map((l) => <li>{l}</li>)}</ul> : c.body}</dd></div>
+          ))}
+        </dl>
+      </section>
+    )}
+    <a href="/contact/?type=enrollment" class="go btn btn-primary w-full sm:w-80">入学を申し込む</a>
+  </div>
+</Page>

@@ -1,0 +1,12 @@
+---
+import Page from '../Page.astro';
+import FaqList from '../components/FaqList.astro';
+import { getFaq, single } from '@/lib/content';
+import { faqPage } from '@/lib/schema';
+const page = await single('faqPage');
+const items = await getFaq();
+const groups = [...new Set(items.map((i) => i.category))].map((name) => ({ name: name || 'その他', items: items.filter((i) => i.category === name) }));
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} schema={items.length ? [faqPage(items)] : []} toc={groups.map((g, i) => ({ label: g.name, id: `group-${i + 1}` }))}>
+  <div class="space-y-16 lg:space-y-20">{groups.map((g, i) => <section id={`group-${i + 1}`}><h2 class="h2 mb-6">{g.name}</h2><FaqList items={g.items} /></section>)}</div>
+</Page>

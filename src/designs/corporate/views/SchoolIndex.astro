@@ -1,0 +1,35 @@
+---
+import Page from '../Page.astro';
+import SchoolPhoto from '../components/SchoolPhoto.astro';
+import Text from '@/components/Text.astro';
+import { getSchools, groupByRegion, single, telHref } from '@/lib/content';
+import { localBusiness } from '@/lib/schema';
+const page = await single('schoolPage');
+const schools = await getSchools();
+const hq = schools.filter((s) => s.headquarters);
+const groups = [...(hq.length ? [{ name: '本部', schools: hq }] : []), ...groupByRegion(schools.filter((s) => !s.headquarters))];
+const { orgName } = await single('site');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} schema={schools.map((s) => localBusiness(s, orgName))} toc={groups.map((g, i) => ({ label: g.name, id: `area-${hq.length ? i : i + 1}` }))}>
+  <div class="space-y-14 lg:space-y-20">
+    {groups.map((g, i) => (
+      <section id={`area-${hq.length ? i : i + 1}`}>
+        <h2 class="h2">{g.name}</h2>
+        <ul class="mt-5 border-t border-ink">
+          {g.schools.map((s) => (
+            <li class="grid grid-cols-[1fr_6rem] gap-x-6 border-b border-line py-6 sm:grid-cols-[1fr_11rem] sm:gap-x-10">
+              <div class="min-w-0">
+                <h3 class="text-xl"><a href={`/school/${s.slug}/`} class="inline-block hover:text-accent hover:underline hover:underline-offset-4">{s.name}</a></h3>
+                <p class="mt-1.5 text-[0.95rem]">{s.prefecture}{s.address}</p>
+                {s.phones[0] && <p class="text-[0.95rem]">電話 <a href={telHref(s.phones[0])} class="inline-block py-1 font-medium tabular-nums hover:text-accent" aria-label={`${s.name}に電話する ${s.phones[0]}`}>{s.phones[0]}</a></p>}
+                {s.summary && <p class="mt-1.5 text-sm text-ink-soft">{s.summary}</p>}
+              </div>
+              <SchoolPhoto school={s} sizes="176px" class="aspect-square w-full sm:aspect-[4/3]" />
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <Text value={page.note} />
+  </div>
+</Page>

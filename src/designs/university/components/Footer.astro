@@ -1,0 +1,53 @@
+---
+/** 学校案内のように、校舎まで含めた全ページの一覧を載せる */
+import { getSchools, groupByRegion, single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+const site = await single('site');
+const nav = await single('navigation');
+const regions = groupByRegion(await getSchools());
+const isLegal = (url: string) => /^\/(privacy|legal)\//.test(url);
+---
+<footer>
+  <div class="border-t border-line bg-ivory">
+    <div class="wrap grid gap-10 py-12 lg:grid-cols-[19rem_13rem_1fr] lg:gap-12 lg:py-14">
+      <div>
+        {site.logo.src
+          ? <Picture src={site.logo.src} alt={site.logo.alt || site.name} sizes="288px" class="w-72" />
+          : <p class="text-xl font-bold">{site.name}</p>}
+        <address class="mt-5 text-sm leading-relaxed not-italic">
+          <p>{site.postalCode && `〒${site.postalCode} `}{[site.region, site.locality, site.street].join('')}</p>
+          {site.phone && <p class="mt-2">電話 <a href={telHref(site.phone)} class="inline-block py-1 text-lg font-bold tabular-nums">{site.phone}</a></p>}
+          {site.hours && <p>受付時間 {site.hours}</p>}
+          {site.email && <p>メール <a href={`mailto:${site.email}`} class="link inline-block py-1">{site.email}</a></p>}
+        </address>
+      </div>
+      <nav aria-label="フッターメニュー">
+        <p class="border-b-2 border-green pb-2 font-bold">学院案内</p>
+        <ul class="mt-2 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-6">
+          {nav.footer.filter((n) => !isLegal(n.url)).map((n) => <li><a href={n.url} class="inline-block py-1.5 text-[0.9rem] leading-snug hover:text-link hover:underline hover:underline-offset-4">{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <nav aria-label="校舎" class="max-lg:hidden">
+        <p class="border-b-2 border-green pb-2 font-bold">校舎</p>
+        <dl class="mt-3 text-[0.9rem]">
+          {regions.map((r) => (
+            <div class="grid grid-cols-[6.5rem_1fr] py-0.5">
+              <dt class="py-1 text-ink-soft">{r.name}</dt>
+              <dd class="flex flex-wrap gap-x-5">{r.schools.map((s) => <a href={`/school/${s.slug}/`} class="inline-block py-1 hover:text-link hover:underline hover:underline-offset-4">{s.name}</a>)}</dd>
+            </div>
+          ))}
+        </dl>
+      </nav>
+    </div>
+  </div>
+  <div class="bg-green-deep text-white">
+    <div class="wrap py-6 text-[0.8125rem] leading-relaxed">
+      {site.footerNote && <p>{site.footerNote}</p>}
+      <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+        {nav.footer.filter((n) => isLegal(n.url)).map((n) => <a href={n.url} class="inline-block py-1.5 underline underline-offset-4">{n.label}</a>)}
+        {site.trademark && <span>{site.trademark}</span>}
+        <small class="text-[0.8125rem]">© {site.name}</small>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -239,6 +239,17 @@ collections:
           - *title
           - *lead
           - { name: note, label: 料金表の下の注記, widget: text, required: false, hint: 支払い方法など、全コース共通の説明です。各コースの詳細にも表示されます。 }
+          - name: flow
+            label: 受講までの流れ
+            label_singular: 手順
+            widget: list
+            required: false
+            collapsed: true
+            summary: '{{fields.title}}'
+            hint: '「大学・専門学校風」「大手企業風」のデザインで表示されます。'
+            fields:
+              - { name: title, label: 手順の名前, widget: string }
+              - { name: body, label: 説明, widget: text, required: false }
           - *seo
       - name: schools
         label: 校舎一覧(ページの文章)
@@ -465,6 +476,8 @@ collections:
               - { label: 現在版, value: current }
               - { label: 総合病院風, value: hospital }
               - { label: 美容クリニック風, value: clinic }
+              - { label: 大学・専門学校風, value: university }
+              - { label: 大手企業風, value: corporate }
             hint: 'https://sokusinn.pages.dev/ を開いたときに表示されるデザインです。文章や写真はどのデザインでも共通です。'
           - { name: switcher, label: 右下に切り替えボタンを表示する, widget: boolean, default: false, required: false, hint: 'オンの間は、すべてのデザイン候補を見比べられます。正式公開の前にオフにすると、選んだデザインだけが公開されます。' }
       - name: navigation

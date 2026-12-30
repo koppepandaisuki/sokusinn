@@ -1,0 +1,35 @@
+---
+/** 下層ページの左側(スマホでは本文の下)のメニュー。いまいる分野の子ページも並べる */
+import { getColumns, getCourses, single, telHref } from '@/lib/content';
+const nav = await single('navigation');
+const site = await single('site');
+const path = Astro.url.pathname;
+const { categories } = await single('taxonomy');
+const used = new Set((await getColumns()).map((p) => p.data.category));
+const children: Record<string, { label: string; url: string }[]> = {
+  '/course/': (await getCourses()).map((c) => ({ label: c.name, url: `/course/${c.slug}/` })),
+  '/column/': categories.filter((c) => used.has(c.slug)).map((c) => ({ label: c.name, url: `/column/category/${c.slug}/` })),
+};
+const items = nav.footer.filter((n) => !/^\/(contact|privacy|legal)\//.test(n.url));
+---
+<aside class="mt-16 lg:order-first lg:mt-0" aria-label="ご案内">
+  <nav aria-label="学院案内" class="border-t-[3px] border-green">
+    <p class="bg-ivory px-4 py-3 font-bold">学院案内</p>
+    <ul>
+      {items.map((n) => (
+        <li class="border-b border-line">
+          <a href={n.url} aria-current={path === n.url ? 'page' : undefined} class:list={['flex min-h-12 items-center px-4 py-2.5 text-[0.9rem] leading-snug hover:bg-green-pale aria-[current=page]:bg-green aria-[current=page]:text-white', path.startsWith(n.url) && 'font-bold']}>{n.label}</a>
+          {path.startsWith(n.url) && (children[n.url] ?? []).length > 0 && (
+            <ul class="pb-2">{children[n.url]!.map((c) => <li><a href={c.url} aria-current={path === c.url ? 'page' : undefined} class="tri flex min-h-11 items-center gap-2.5 py-2 pr-3 pl-6 text-sm leading-snug hover:bg-green-pale aria-[current=page]:bg-green aria-[current=page]:font-bold aria-[current=page]:text-white">{c.label}</a></li>)}</ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="mt-6 bg-ivory px-4 py-5 text-center">
+    <p class="text-sm font-bold">受講のご相談</p>
+    {site.phone && <p><a href={telHref(site.phone)} class="inline-block py-1 text-xl font-bold tabular-nums">{site.phone}</a></p>}
+    {site.hours && <p class="text-xs text-ink-soft">{site.hours}</p>}
+    <a href="/contact/" class="btn btn-primary mt-4 w-full px-2 text-sm">お問い合わせ・資料請求</a>
+  </div>
+</aside>

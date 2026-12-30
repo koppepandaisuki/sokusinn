@@ -1,0 +1,14 @@
+---
+/** 受講までの流れ */
+import { single } from '@/lib/content';
+const { flow } = await single('coursePage');
+---
+<ol class="border-t border-ink">
+  {flow.map((f, i) => (
+    <li class="grid grid-cols-[2.5rem_1fr] border-b border-line py-5 sm:grid-cols-[3.5rem_13rem_1fr] sm:py-6">
+      <span class="text-xl leading-[1.9rem] font-medium text-accent tabular-nums">{i + 1}</span>
+      <span class="text-lg leading-[1.9rem] font-medium">{f.title}</span>
+      {f.body && <span class="max-sm:col-start-2 max-sm:mt-1">{f.body}</span>}
+    </li>
+  ))}
+</ol>

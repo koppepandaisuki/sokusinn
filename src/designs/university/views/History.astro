@@ -1,0 +1,20 @@
+---
+import Page from '../Page.astro';
+import Sections from '../components/Sections.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+const page = await single('about');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo}>
+  <div class="space-y-12">
+    <Sections sections={page.sections} />
+    <section aria-labelledby="principles">
+      <h2 id="principles" class="band">{page.principles.heading}</h2>
+      <Text value={page.principles.body} class="mt-6" />
+      <div class="mt-6 grid gap-px border border-line bg-line sm:grid-cols-2">
+        {page.principles.items.map((p) => <div class="bg-white p-5 sm:p-6"><h3 class="h3">{p.title}</h3><Text value={p.body} class="mt-2" /></div>)}
+      </div>
+    </section>
+    <p><a href="/outline/" class="tri more">創始者・運営体制</a></p>
+  </div>
+</Page>

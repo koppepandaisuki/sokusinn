@@ -1,0 +1,57 @@
+---
+/** 下層ページの枠。大きな見出しの下に、左にページ内の目次、右に本文を置く */
+import type { ComponentProps } from 'astro/types';
+import Shell from './Shell.astro';
+import ContactBlock from './components/ContactBlock.astro';
+import Related from './components/Related.astro';
+import Text from '@/components/Text.astro';
+import { breadcrumbs } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  lead?: string;
+  seo?: { title: string; description: string; image: string };
+  description?: string;
+  image?: string;
+  type?: ComponentProps<typeof Shell>['type'];
+  noindex?: boolean;
+  parents?: { label: string; url: string }[];
+  schema?: Record<string, unknown>[];
+  /** 左側に出す目次。なければ本文だけを中央に置く */
+  toc?: { label: string; id: string }[];
+  /** 本文を横いっぱいに使う */
+  wide?: boolean;
+  cta?: boolean;
+}
+const { title, lead, seo, description, image, type, noindex, parents = [], schema = [], toc = [], wide = false, cta = true } = Astro.props;
+const trail = [{ label: 'ホーム', url: '/' }, ...parents, { label: title, url: Astro.url.pathname }];
+const narrow = !wide && toc.length === 0;
+---
+<Shell title={seo?.title || title} description={seo?.description || description || lead} image={seo?.image || image}
+  type={type} noindex={noindex} schema={[breadcrumbs(trail), ...schema]}>
+  <nav aria-label="パンくずリスト" class="wrap pt-4">
+    <ol class="flex flex-wrap gap-x-3 text-[0.8125rem]">
+      {trail.map((t, i) => i < trail.length - 1
+        ? <li class="flex items-center gap-3"><a href={t.url} class="inline-block py-1.5 text-accent hover:underline hover:underline-offset-4">{t.label}</a><span class="size-1.5 rotate-45 border-t border-r border-ink-soft" aria-hidden="true"></span></li>
+        : <li aria-current="page" class="py-1.5 text-ink-soft">{t.label}</li>)}
+    </ol>
+  </nav>
+  <div class="wrap">
+    <div class:list={['pt-10 pb-10 lg:pt-20 lg:pb-16', narrow && 'mx-auto max-w-[54rem]']}>
+      <slot name="eyebrow" />
+      <h1 class:list={[type === 'article' ? 'text-[1.75rem] sm:text-[2.25rem] lg:text-[2.6rem]' : 'text-[2.1rem] sm:text-[3rem] lg:text-[3.5rem]']}>{title}</h1>
+      {lead && <Text value={lead} class="mt-5 max-w-[50rem] text-[1.05rem] lg:mt-7" />}
+    </div>
+    <div class:list={['pb-20 lg:pb-28', narrow && 'mx-auto max-w-[54rem]', toc.length > 0 && 'split border-t border-line pt-10 lg:pt-16']}>
+      {toc.length > 0 && (
+        <nav aria-label="このページの内容" class="lg:sticky lg:top-24 lg:self-start">
+          <p class="text-sm text-ink-soft">このページの内容</p>
+          <ul class="mt-2 max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-6">{toc.map((t) => <li><a href={`#${t.id}`} class="inline-flex min-h-11 items-center py-1 leading-snug font-medium hover:text-accent hover:underline hover:underline-offset-4">{t.label}</a></li>)}</ul>
+        </nav>
+      )}
+      <div class="min-w-0"><slot /></div>
+    </div>
+  </div>
+  {cta && <Related />}
+  {cta && <ContactBlock />}
+</Shell>

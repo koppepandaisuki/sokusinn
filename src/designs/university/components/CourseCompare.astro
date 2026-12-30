@@ -1,0 +1,30 @@
+---
+/** コースを横に並べて比べる表。スマホではコースごとに縦へ並べる */
+import { getCourses } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+interface Props { level?: 'h2' | 'h3' }
+const { level: Heading = 'h3' } = Astro.props;
+const courses = await getCourses();
+const rows = [
+  { label: '対象', value: (c: (typeof courses)[number]) => c.target },
+  { label: '受講時間', value: (c: (typeof courses)[number]) => c.duration },
+  { label: '日程', value: (c: (typeof courses)[number]) => c.format },
+];
+---
+<div class:list={['grid gap-8 lg:gap-0', courses.length > 1 && 'lg:grid-cols-2 lg:[&>article+article]:border-l-0']}>
+  {courses.map((c) => (
+    <article class="grid border border-line bg-white lg:row-span-7 lg:grid-rows-subgrid lg:gap-0">
+      <Heading class="grid items-center bg-green px-5 py-3.5 text-center text-lg text-white sm:text-xl">{c.name}</Heading>
+      {c.image.src ? <Picture src={c.image.src} alt={c.image.alt} sizes="(min-width: 1024px) 590px, 100vw" class="aspect-[5/2] w-full object-cover" /> : <span />}
+      <p class="px-5 pt-5 pb-4 sm:px-7">{c.summary}</p>
+      <dl class="mx-5 sm:mx-7 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
+        {rows.map((r) => <div class="grid grid-cols-[5.5rem_1fr] border-t border-line py-3"><dt class="text-sm leading-7 font-bold text-green">{r.label}</dt><dd>{r.value(c) || '―'}</dd></div>)}
+      </dl>
+      <div class="mx-5 border-t-2 border-green pt-4 pb-6 sm:mx-7">
+        <p class="flex flex-wrap items-baseline gap-x-4"><span class="text-sm font-bold text-green">受講料</span><span class="text-2xl font-bold tabular-nums">{c.price || '―'}</span></p>
+        {c.extraFees.map((f) => <p class="text-sm text-ink-soft">別途 {f.label} {f.price}</p>)}
+        <a href={`/course/${c.slug}/`} class="tri btn btn-outline mt-4 w-full" aria-label={`${c.name}の詳細`}>コースの詳細</a>
+      </div>
+    </article>
+  ))}
+</div>

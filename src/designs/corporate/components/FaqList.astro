@@ -1,0 +1,12 @@
+---
+import Text from '@/components/Text.astro';
+interface Props { items: { question: string; answer: string }[] }
+---
+<dl class="border-t border-ink">
+  {Astro.props.items.map((i) => (
+    <div class="border-b border-line py-7">
+      <dt class="text-lg leading-[1.7] font-medium">{i.question}</dt>
+      <dd><Text value={i.answer} class="mt-2.5" /></dd>
+    </div>
+  ))}
+</dl>

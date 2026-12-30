@@ -1,0 +1,32 @@
+---
+/** コラム一覧(全件・カテゴリ別・タグ別)。見出しなどはルート側から受け取る */
+import type { ComponentProps } from 'astro/types';
+import type { Page as Paged } from 'astro';
+import { getColumns, single, type Column } from '@/lib/content';
+import Page from '../Page.astro';
+import NewsList from '../components/NewsList.astro';
+interface Props extends Omit<ComponentProps<typeof Page>, 'schema' | 'cta' | 'wide'> { page: Paged<Column> }
+const { page, ...rest } = Astro.props;
+const { categories } = await single('taxonomy');
+const used = new Set((await getColumns()).map((p) => p.data.category));
+const items = [{ label: 'すべて', url: '/column/' }, ...categories.filter((c) => used.has(c.slug)).map((c) => ({ label: c.name, url: `/column/category/${c.slug}/` }))];
+---
+<Page {...rest} wide>
+  <div class="split">
+    <nav aria-label="カテゴリ">
+      <ul class="flex flex-wrap gap-x-7 lg:block">
+        {items.map((i) => <li><a href={i.url} aria-current={Astro.url.pathname === i.url ? 'page' : undefined} class="inline-flex min-h-12 items-center border-b-2 border-transparent text-[1.05rem] font-medium hover:text-accent aria-[current=page]:border-ink">{i.label}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      {page.data.length ? <NewsList posts={page.data} detailed /> : <p>まだ記事がありません。</p>}
+      {page.lastPage > 1 && (
+        <nav aria-label="ページ送り" class="mt-10 flex items-center justify-between gap-4">
+          {page.url.prev ? <a href={page.url.prev} class="btn btn-outline">新しい記事</a> : <span />}
+          <p>{page.currentPage} / {page.lastPage} ページ</p>
+          {page.url.next ? <a href={page.url.next} class="btn btn-outline">以前の記事</a> : <span />}
+        </nav>
+      )}
+    </div>
+  </div>
+</Page>

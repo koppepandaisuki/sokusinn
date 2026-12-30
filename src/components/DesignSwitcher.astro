@@ -48,7 +48,7 @@ const now = designs.find((d) => d.id === designId);
   .ds summary::-webkit-details-marker { display: none; }
   .ds summary:hover { background: #000; }
   .ds-now { padding-left: 0.6rem; border-left: 1px solid rgb(255 255 255 / 0.45); font-weight: 400; }
-  .ds nav { position: absolute; right: 0; bottom: calc(100% + 0.5rem); width: min(21rem, calc(100vw - 1.5rem)); border: 1px solid #bbb; border-radius: 6px; background: #fff; box-shadow: 0 6px 28px rgb(0 0 0 / 0.22); overflow: hidden; }
+  .ds nav { position: absolute; right: 0; bottom: calc(100% + 0.5rem); width: min(21rem, calc(100vw - 1.5rem)); border: 1px solid #bbb; border-radius: 6px; background: #fff; box-shadow: 0 6px 28px rgb(0 0 0 / 0.22); max-height: calc(100dvh - var(--switcher-bottom, 0.75rem) - 5rem); overflow-y: auto; }
   .ds p { margin: 0; padding: 0.6rem 1rem; border-bottom: 1px solid #ddd; background: #f4f4f4; font-size: 12px; font-weight: 700; }
   .ds ul { margin: 0; padding: 0; list-style: none; }
   .ds li + li { border-top: 1px solid #e4e4e4; }
