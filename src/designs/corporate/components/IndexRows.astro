@@ -1,0 +1,17 @@
+---
+/** ページ名と説明を1行ずつ、大きな文字で並べる入口 */
+interface Props { items: { label: string; url: string; body?: string }[] }
+---
+<ul class="border-t border-ink">
+  {Astro.props.items.map((n) => (
+    <li class="border-b border-line">
+      <a href={n.url} class="group grid items-center gap-x-10 gap-y-1.5 py-6 hover:text-accent sm:grid-cols-[1fr_auto] lg:py-8">
+        <span class:list={[n.body && 'lg:grid lg:grid-cols-[17rem_1fr] lg:items-baseline lg:gap-10']}>
+          <span class="block text-xl leading-snug font-medium sm:text-2xl">{n.label}</span>
+          {n.body && <span class="mt-2 block text-[0.95rem] leading-[1.8] text-ink-soft lg:mt-0">{n.body}</span>}
+        </span>
+        <span class="go text-accent" aria-hidden="true"></span>
+      </a>
+    </li>
+  ))}
+</ul>

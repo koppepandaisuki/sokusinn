@@ -1,0 +1,12 @@
+---
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+interface Props { sections: { heading: string; body: string; image: { src: string; alt: string } }[] }
+---
+{Astro.props.sections.map((s) => (
+  <section class="flow-root">
+    <h2 class="band">{s.heading}</h2>
+    {s.image.src && <Picture src={s.image.src} alt={s.image.alt} sizes="(min-width: 640px) 230px, 100vw" natural class="mt-6 sm:float-right sm:ml-8 sm:w-56" />}
+    <Text value={s.body} class="mt-6" />
+  </section>
+))}

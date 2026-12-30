@@ -1,0 +1,10 @@
+---
+import type { School } from '@/lib/content';
+import SchoolPhoto from './SchoolPhoto.astro';
+interface Props { school: School }
+const { school } = Astro.props;
+---
+<a href={`/school/${school.slug}/`} class="group flex h-full items-center border border-line bg-white hover:border-green">
+  <SchoolPhoto school={school} sizes="88px" class="h-20 w-22 shrink-0 max-sm:hidden" />
+  <span class="min-w-0 px-3.5 py-3 leading-snug"><span class="block text-[0.95rem] font-bold group-hover:text-link group-hover:underline group-hover:underline-offset-4">{school.name}</span><span class="mt-0.5 block text-xs text-ink-soft">{school.prefecture}</span></span>
+</a>

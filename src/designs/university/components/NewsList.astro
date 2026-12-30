@@ -1,0 +1,26 @@
+---
+/** 記事の一覧。日付を上、題名を下に置く。detailed は記事の抜粋と写真も出す */
+import { formatDateShort, single, type Column } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+interface Props { posts: Column[]; detailed?: boolean }
+const { posts, detailed = false } = Astro.props;
+const { categories } = await single('taxonomy');
+const categoryName = (slug: string) => categories.find((c) => c.slug === slug)?.name;
+---
+<ul>
+  {posts.map(({ data }) => (
+    <li class="border-b border-line">
+      <a href={`/column/${data.slug}/`} class:list={['group flex items-start gap-5 px-1 hover:bg-green-pale sm:px-4', detailed ? 'py-6' : 'py-4']}>
+        <span class="min-w-0 flex-1">
+          <span class="flex flex-wrap items-center gap-x-4 text-sm text-ink-soft">
+            <time datetime={data.date.toISOString().slice(0, 10)} class="tabular-nums">{formatDateShort(data.date)}</time>
+            {detailed && categoryName(data.category) && <span>{categoryName(data.category)}</span>}
+          </span>
+          <span class="mt-0.5 block font-bold group-hover:text-link group-hover:underline group-hover:underline-offset-4">{data.title}</span>
+          {detailed && data.excerpt && <span class="mt-1 line-clamp-2 text-sm text-ink-soft">{data.excerpt}</span>}
+        </span>
+        {detailed && data.thumbnail.src && <Picture src={data.thumbnail.src} alt="" sizes="144px" class="aspect-[4/3] w-24 shrink-0 object-cover sm:w-36" />}
+      </a>
+    </li>
+  ))}
+</ul>

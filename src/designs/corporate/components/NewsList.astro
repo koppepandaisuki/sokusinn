@@ -1,0 +1,24 @@
+---
+/** 日付・分類・題名を1行ずつ並べる一覧 */
+import { formatDateShort, single, type Column } from '@/lib/content';
+interface Props { posts: Column[]; detailed?: boolean }
+const { posts, detailed = false } = Astro.props;
+const { categories } = await single('taxonomy');
+const categoryName = (slug: string) => categories.find((c) => c.slug === slug)?.name;
+---
+<ul class="border-t border-ink">
+  {posts.map(({ data }) => (
+    <li class="border-b border-line">
+      <a href={`/column/${data.slug}/`} class="group grid gap-x-8 gap-y-1 py-5 lg:grid-cols-[6.5rem_10rem_1fr] lg:py-6">
+        <span class="flex items-center gap-x-5 text-sm leading-7 text-ink-soft lg:contents">
+          <time datetime={data.date.toISOString().slice(0, 10)} class="tabular-nums lg:leading-[1.9rem]">{formatDateShort(data.date)}</time>
+          <span class="lg:leading-[1.9rem]">{categoryName(data.category)}</span>
+        </span>
+        <span class="min-w-0">
+          <span class:list={['group-hover:text-accent group-hover:underline group-hover:underline-offset-4', detailed && 'text-lg font-medium']}>{data.title}</span>
+          {detailed && data.excerpt && <span class="mt-1.5 line-clamp-2 text-[0.925rem] text-ink-soft">{data.excerpt}</span>}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

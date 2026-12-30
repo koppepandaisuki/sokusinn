@@ -1,0 +1,56 @@
+---
+/** 下層ページの枠。緑の帯に見出しと写真、左側に学院案内のメニューを置く */
+import type { ComponentProps } from 'astro/types';
+import Shell from './Shell.astro';
+import SideNav from './components/SideNav.astro';
+import ContactBlock from './components/ContactBlock.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+import { breadcrumbs } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  lead?: string;
+  seo?: { title: string; description: string; image: string };
+  description?: string;
+  image?: string;
+  type?: ComponentProps<typeof Shell>['type'];
+  noindex?: boolean;
+  parents?: { label: string; url: string }[];
+  schema?: Record<string, unknown>[];
+  /** 左側のメニューを出さず、本文を横いっぱいに使う */
+  wide?: boolean;
+  cta?: boolean;
+}
+const { title, lead, seo, description, image, type, noindex, parents = [], schema = [], wide = false, cta = true } = Astro.props;
+const trail = [{ label: 'ホーム', url: '/' }, ...parents, { label: title, url: Astro.url.pathname }];
+const { hero } = await single('home');
+---
+<Shell title={seo?.title || title} description={seo?.description || description || lead} image={seo?.image || image}
+  type={type} noindex={noindex} schema={[breadcrumbs(trail), ...schema]}>
+  <div class="relative bg-green text-white">
+    {hero.image.src && <Picture src={hero.image.src} alt="" sizes="(min-width: 1024px) 34vw, 1px" class="absolute inset-y-0 right-0 hidden h-full w-[34%] object-cover lg:block" />}
+    <div class="wrap relative flex flex-col justify-center py-8 lg:min-h-52 lg:py-10">
+      <div class="lg:max-w-[60%] lg:pr-10">
+        <slot name="eyebrow" />
+        <h1 class="text-[1.6rem] sm:text-[2.1rem]">{title}</h1>
+      </div>
+    </div>
+  </div>
+  <nav aria-label="パンくずリスト" class="border-b border-line">
+    <ol class="wrap flex flex-wrap gap-x-2 py-2 text-[0.8125rem]">
+      {trail.map((t, i) => i < trail.length - 1
+        ? <li class="flex items-center gap-2"><a href={t.url} class="link inline-block py-1">{t.label}</a><span aria-hidden="true">/</span></li>
+        : <li aria-current="page" class="py-1 text-ink-soft">{t.label}</li>)}
+    </ol>
+  </nav>
+  <div class:list={['wrap pt-9 pb-14 lg:pt-12 lg:pb-20', !wide && 'lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:gap-14']}>
+    <div class="min-w-0">
+      {lead && <Text value={lead} class="mb-9 max-w-[56rem] text-[1.05rem] lg:mb-11" />}
+      <slot />
+    </div>
+    {!wide && <SideNav />}
+  </div>
+  {cta && <ContactBlock />}
+</Shell>

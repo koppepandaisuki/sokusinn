@@ -1,0 +1,64 @@
+/* 大手企業風: 白地に大きな文字と細い線。色はロゴの青を小さく使うだけにして、余白と格子で整える */
+@import 'tailwindcss' source(none);
+@source './';
+@source '../../components/{Picture,Text}.astro';
+
+@theme {
+  --color-sand: #f5f3ee;        /* 区切りの面 */
+  --color-sand-deep: #e8e4db;
+  --color-line: #d9d6cf;        /* 細い線 */
+  --color-ink: #1c1d1f;         /* 本文、主ボタン */
+  --color-ink-soft: #5c5e62;    /* 補足の文字 */
+  --color-accent: #0a56a0;      /* ロゴの青。リンクと矢印だけに使う */
+  --color-red: #b3261e;         /* 必須、注意だけに使う */
+
+  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'BIZ UDPGothic', 'Yu Gothic Medium', Meiryo, sans-serif;
+}
+
+:root { --switcher-space: #26282b; --switcher-bottom: 1rem; }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 7rem; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { @apply bg-white font-sans text-ink antialiased; line-height: 1.9; overflow-wrap: anywhere; line-break: strict; }
+  h1, h2, h3 { @apply font-medium; line-height: 1.45; letter-spacing: 0.02em; font-feature-settings: 'palt'; word-break: auto-phrase; text-wrap: pretty; }
+  img { height: auto; }
+  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[84rem] px-5 sm:px-10 lg:px-14; }
+  .section { @apply py-16 lg:py-28; }
+  /* 左に見出し、右に内容を置く格子 */
+  .split { @apply grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,8fr)] lg:gap-16; }
+
+  .h-xl { @apply text-[1.75rem] sm:text-[2.25rem] lg:text-[2.6rem]; }
+  .h2 { @apply text-[1.5rem] sm:text-[1.9rem]; }
+
+  .btn { @apply inline-flex min-h-14 items-center justify-between gap-6 border px-7 py-3 leading-snug font-medium no-underline transition-colors; }
+  .btn-primary { @apply border-ink bg-ink text-white hover:border-accent hover:bg-accent; }
+  .btn-outline { @apply border-ink bg-white text-ink hover:border-accent hover:text-accent; }
+
+  /* 横棒つきの矢印 */
+  .go::after { content: ''; @apply inline-block h-[0.6em] w-[1.5em] shrink-0 bg-current transition-transform; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6h28M23 1l5 5-5 5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+  a.go:hover::after, a:hover .go::after { transform: translateX(0.25rem); }
+  .more { @apply inline-flex min-h-11 items-center gap-3.5 font-medium text-accent; }
+  .link { @apply text-accent underline decoration-1 underline-offset-4 hover:decoration-2; }
+
+  .spec { @apply border-t border-ink; }
+  .spec > div { @apply grid gap-x-8 border-b border-line py-4 sm:grid-cols-[10rem_1fr] sm:py-5; }
+  .spec dt { @apply text-ink-soft max-sm:text-sm; }
+
+  .notice { @apply bg-sand px-6 py-5 sm:px-8 sm:py-6; }
+
+  .prose { @apply space-y-7; }
+  .prose h2 { @apply mt-16 text-[1.5rem] sm:text-[1.9rem]; }
+  .prose h3 { @apply mt-10 text-lg sm:text-xl; }
+  .prose ul { @apply list-disc space-y-1 pl-6; }
+  .prose ol { @apply list-decimal space-y-1 pl-6; }
+  .prose a { @apply text-accent underline underline-offset-4 hover:decoration-2; }
+  .prose blockquote { @apply bg-sand px-7 py-5; }
+  .prose table { @apply block w-full overflow-x-auto; }
+  .prose th, .prose td { @apply border-y border-line px-3 py-3 text-left; }
+  .prose th { @apply font-medium text-ink-soft; }
+}

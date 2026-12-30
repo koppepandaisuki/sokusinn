@@ -1,0 +1,27 @@
+---
+/** ページ下部の連絡先。左に見出し、右に入口を行で並べる */
+import { single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+const { cta, hero } = await single('home');
+const { title } = await single('contactPage');
+const site = await single('site');
+---
+<section class="bg-sand" aria-labelledby="contact-heading">
+  <div class="wrap section split">
+    <div>
+      <h2 id="contact-heading" class="h-xl">{title}</h2>
+      {cta.body && <p class="mt-4">{cta.body}</p>}
+    </div>
+    <div>
+      <ul class="border-t border-ink">
+        {hero.ctas.map((c) => <li class="border-b border-line"><a href={c.url} class="go flex min-h-20 items-center justify-between gap-6 text-xl font-medium hover:text-accent">{c.label}</a></li>)}
+      </ul>
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-6">
+        {site.phone && <p class="text-sm text-ink-soft"><a href={telHref(site.phone)} class="block text-[2rem] leading-tight font-medium text-ink tabular-nums hover:text-accent">{site.phone}</a>{site.hours && `受付時間 ${site.hours}`}</p>}
+        {site.sns.map((s) => s.image
+          ? <a href={s.url} rel="noopener" class="block"><Picture src={s.image} alt={s.label} sizes="208px" class="w-52" /></a>
+          : <a href={s.url} rel="noopener" class="go more">{s.label}</a>)}
+      </div>
+    </div>
+  </div>
+</section>

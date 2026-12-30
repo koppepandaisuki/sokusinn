@@ -68,7 +68,7 @@ export const collections = {
   })),
   about: page('about', { sections: list(section), principles: z.object({ heading: required('見出し'), body: text, items: list(z.object({ title: required('名称'), body: text })) }) }),
   people: page('people', { people: list(z.object({ role: required('役職'), name: required('氏名'), kana: text, years: text, image, bio: text })) }),
-  coursePage: page('courses', { note: text }),
+  coursePage: page('courses', { note: text, flow: list(z.object({ title: required('手順の名前'), body: text })) }),
   schoolPage: page('schools', { note: text }),
   voicePage: page('voices', { note: text, empty: text }),
   faqPage: page('faq', {}),

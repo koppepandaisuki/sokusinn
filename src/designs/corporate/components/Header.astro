@@ -1,0 +1,108 @@
+---
+import { single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+import { getGroups } from '../groups';
+const site = await single('site');
+const { title: contact } = await single('contactPage');
+const groups = await getGroups();
+const path = Astro.url.pathname;
+const inside = (g: (typeof groups)[number]) => path.startsWith(g.url) || g.children.some((c) => path === c.url);
+const chevron = 'size-2.5 shrink-0 text-accent transition-transform group-open:rotate-180';
+---
+<header class="sticky top-0 z-40 border-b border-line bg-white lg:-top-19">
+  <div class="wrap flex h-16 items-center justify-between gap-6 lg:h-19 lg:items-end">
+    <a href="/" class="flex min-h-11 min-w-0 items-center text-lg font-medium">
+      {site.logo.src
+        ? <Picture src={site.logo.src} alt={site.logo.alt || site.name} sizes="320px" priority class="w-full max-w-58 lg:max-w-80" />
+        : site.name}
+    </a>
+    <p class="hidden items-baseline gap-6 pb-2 text-sm lg:flex">
+      {site.phone && <span>電話 <a href={telHref(site.phone)} class="ml-1 inline-block py-1 text-base font-medium tabular-nums hover:text-accent">{site.phone}</a></span>}
+      {site.hours && <span class="text-ink-soft">{site.hours}</span>}
+    </p>
+    <details class="group shrink-0 lg:hidden" id="mobile-menu">
+      <summary class="-mr-2 grid size-12 cursor-pointer list-none place-content-center [&::-webkit-details-marker]:hidden">
+        <span class="sr-only">メニュー</span>
+        <span class="relative block h-3.5 w-7" aria-hidden="true">
+          <i class="absolute inset-x-0 top-0 h-[1.5px] bg-ink transition group-open:top-1.5 group-open:rotate-[35deg]"></i>
+          <i class="absolute inset-x-0 bottom-0 h-[1.5px] bg-ink transition group-open:bottom-1.5 group-open:-rotate-[35deg]"></i>
+        </span>
+      </summary>
+      <nav aria-label="メニュー" class="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white px-5 pt-4 pb-32 sm:px-10">
+        <ul>
+          {groups.map((g) => (
+            <li class="border-b border-line">
+              {g.children.length + (g.regions?.length ?? 0) > 0 ? (
+                <details class="sub">
+                  <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between text-xl font-medium [&::-webkit-details-marker]:hidden">{g.label}<span class="plus" aria-hidden="true"></span></summary>
+                  <ul class="pb-5">
+                    {!g.children.some((c) => c.url === g.url) && <li><a href={g.url} class="flex min-h-11 items-center">{g.label}の一覧</a></li>}
+                    {g.children.map((c) => <li><a href={c.url} class="flex min-h-11 items-center">{c.label}</a></li>)}
+                    {g.regions?.map((r) => <li class="mt-2"><p class="text-sm text-ink-soft">{r.name}</p><p class="flex flex-wrap gap-x-6">{r.children.map((c) => <a href={c.url} class="inline-flex min-h-11 items-center">{c.label}</a>)}</p></li>)}
+                  </ul>
+                </details>
+              ) : <a href={g.url} class="flex min-h-16 items-center text-xl font-medium">{g.label}</a>}
+            </li>
+          ))}
+        </ul>
+        <a href="/contact/" class="go btn btn-primary mt-8 w-full">{contact}</a>
+        {site.phone && <p class="mt-6 text-sm text-ink-soft"><a href={telHref(site.phone)} class="block py-1 text-2xl font-medium text-ink tabular-nums">{site.phone}</a>{site.hours}</p>}
+      </nav>
+    </details>
+  </div>
+  <nav aria-label="メインメニュー" class="hidden lg:block" id="global-nav">
+    <div class="wrap flex items-center justify-between gap-8">
+      <ul class="flex gap-8 xl:gap-10">
+        {groups.map((g) => (
+          <li>
+            {g.children.length + (g.regions?.length ?? 0) > 0 ? (
+              <details class="group" name="global-nav">
+                <summary class:list={['flex h-15 cursor-pointer list-none items-center gap-2 border-b-2 border-transparent pt-0.5 font-medium group-open:border-accent hover:text-accent [&::-webkit-details-marker]:hidden', inside(g) && 'border-ink!']}>
+                  {g.label}<svg viewBox="0 0 12 12" class={chevron} aria-hidden="true"><path d="M1 3.500l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+                </summary>
+                <div class="absolute inset-x-0 top-full border-t border-line bg-sand">
+                  <div class="wrap grid grid-cols-[3fr_8fr] gap-16 py-12">
+                    <div>
+                      <p class="text-2xl font-medium">{g.label}</p>
+                      {!g.children.some((c) => c.url === g.url) && <a href={g.url} class="go more mt-3">一覧を見る</a>}
+                    </div>
+                    <div>
+                      {g.lead && <p class="mb-6 max-w-[44rem] text-[0.95rem]">{g.lead}</p>}
+                      {g.children.length > 0 && <ul class="grid grid-cols-2 gap-x-10 border-t border-line">{g.children.map((c) => <li class="border-b border-line"><a href={c.url} aria-current={path === c.url ? 'page' : undefined} class="go flex min-h-16 items-center justify-between gap-4 font-medium hover:text-accent aria-[current=page]:text-accent">{c.label}</a></li>)}</ul>}
+                      {g.regions && <dl class="grid grid-cols-3 gap-x-10 gap-y-6">{g.regions.map((r) => <div><dt class="border-b border-line pb-1.5 text-sm text-ink-soft">{r.name}</dt><dd class="mt-1.5 flex flex-wrap gap-x-5">{r.children.map((c) => <a href={c.url} class="inline-block py-1 text-[0.95rem] hover:text-accent hover:underline hover:underline-offset-4">{c.label}</a>)}</dd></div>)}</dl>}
+                    </div>
+                  </div>
+                </div>
+              </details>
+            ) : <a href={g.url} aria-current={inside(g) ? 'page' : undefined} class="flex h-15 items-center border-b-2 border-transparent pt-0.5 font-medium hover:text-accent aria-[current=page]:border-ink">{g.label}</a>}
+          </li>
+        ))}
+      </ul>
+      <a href="/contact/" class="go inline-flex h-11 shrink-0 items-center gap-4 bg-ink px-5 text-[0.925rem] font-medium text-white hover:bg-accent">{contact}</a>
+    </div>
+  </nav>
+</header>
+<style>
+  .plus { position: relative; width: 1rem; height: 1rem; color: var(--color-accent); }
+  .plus::before, .plus::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1.5px; background: currentColor; }
+  .plus::after { transform: rotate(90deg); }
+  .sub[open] .plus::after { display: none; }
+</style>
+<script>
+  const menu = document.getElementById('mobile-menu') as HTMLDetailsElement;
+  const panels = [...document.querySelectorAll<HTMLDetailsElement>('#global-nav details')];
+  menu.addEventListener('toggle', () => { document.documentElement.style.overflow = menu.open ? 'hidden' : ''; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    for (const d of [menu, ...panels]) if (d.open) {
+      d.open = false;
+      d.querySelector('summary')?.focus();
+    }
+  });
+  // 開いている項目の外を押したとき、別の場所へ移動したときは閉じる
+  const closeOutside = (e: Event) => { for (const d of panels) if (d.open && !d.contains(e.target as Node)) d.open = false; };
+  document.addEventListener('click', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+  // メニューを開いたまま画面を広げたときに、スクロールできなくなるのを防ぐ
+  matchMedia('(width >= 64rem)').addEventListener('change', () => { menu.open = false; for (const d of panels) d.open = false; });
+</script>

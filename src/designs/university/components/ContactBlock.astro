@@ -1,0 +1,35 @@
+---
+/** ページ下部の連絡先。緑の帯に、申し込みの入口、電話、LINEを並べる */
+import { single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+import PhoneIcon from './PhoneIcon.astro';
+const { cta, hero } = await single('home');
+const { title } = await single('contactPage');
+const site = await single('site');
+---
+<section class="bg-green text-white" aria-labelledby="contact-heading">
+  <div class="wrap py-12 lg:py-16">
+    <div class="lg:flex lg:items-end lg:justify-between lg:gap-10">
+      <div>
+        <h2 id="contact-heading" class="text-2xl sm:text-[1.9rem]">{title}</h2>
+        {cta.body && <p class="mt-2">{cta.body}</p>}
+      </div>
+      {site.phone && (
+        <p class="mt-6 leading-tight lg:mt-0 lg:text-right">
+          <a href={telHref(site.phone)} class="inline-flex items-center gap-2.5 text-[2rem] font-bold tabular-nums"><PhoneIcon class="size-6" />{site.phone}</a>
+          {site.hours && <span class="mt-1.5 block text-sm">受付時間 {site.hours}</span>}
+        </p>
+      )}
+    </div>
+    <ul class="mt-7 grid gap-3 lg:mt-9 lg:auto-cols-fr lg:grid-flow-col lg:gap-4">
+      {hero.ctas.map((c) => <li><a href={c.url} class="tri btn btn-white min-h-16 w-full text-lg">{c.label}</a></li>)}
+    </ul>
+    {site.sns.length > 0 && (
+      <ul class="mt-6 flex flex-wrap gap-4">
+        {site.sns.map((s) => <li>{s.image
+          ? <a href={s.url} rel="noopener" class="block bg-white p-1"><Picture src={s.image} alt={s.label} sizes="220px" class="w-52" /></a>
+          : <a href={s.url} rel="noopener" class="tri btn btn-white">{s.label}</a>}</li>)}
+      </ul>
+    )}
+  </div>
+</section>

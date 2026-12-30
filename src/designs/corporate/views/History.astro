@@ -1,0 +1,26 @@
+---
+import Page from '../Page.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+const page = await single('about');
+const toc = [...page.sections.map((s, i) => ({ label: s.heading, id: `section-${i + 1}` })), { label: page.principles.heading, id: 'principles' }];
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} toc={toc}>
+  <div class="space-y-16 lg:space-y-24">
+    {page.sections.map((s, i) => (
+      <section id={`section-${i + 1}`}>
+        <h2 class="h2">{s.heading}</h2>
+        <div class:list={['mt-6', s.image.src && 'grid gap-8 sm:grid-cols-[1fr_auto] sm:gap-12']}>
+          <Text value={s.body} />
+          {s.image.src && <Picture src={s.image.src} alt={s.image.alt} sizes="250px" natural class="sm:w-60" />}
+        </div>
+      </section>
+    ))}
+    <section id="principles">
+      <h2 class="h2">{page.principles.heading}</h2>
+      <Text value={page.principles.body} class="mt-6" />
+      <dl class="mt-8 border-t border-ink">{page.principles.items.map((p) => <div class="border-b border-line py-6 lg:py-8"><dt class="text-xl font-medium">{p.title}</dt><dd><Text value={p.body} class="mt-2" /></dd></div>)}</dl>
+    </section>
+  </div>
+</Page>

@@ -1,0 +1,163 @@
+---
+import Shell from '../Shell.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import CourseCompare from '../components/CourseCompare.astro';
+import FaqList from '../components/FaqList.astro';
+import Flow from '../components/Flow.astro';
+import NewsList from '../components/NewsList.astro';
+import SchoolTile from '../components/SchoolTile.astro';
+import VoiceItem from '../components/VoiceItem.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { getColumns, getCourses, getFaq, getSchools, getVoices, single } from '@/lib/content';
+
+const home = await single('home');
+const { hero, guides, features, results } = home;
+const courses = await getCourses();
+const coursePage = await single('coursePage');
+const schools = await getSchools();
+const voices = (await getVoices()).filter((v) => v.featured).slice(0, 3);
+const faq = (await getFaq()).slice(0, 5);
+const faqPage = await single('faqPage');
+const voicePage = await single('voicePage');
+const nav = await single('navigation');
+const { categories } = await single('taxonomy');
+const posts = await getColumns();
+// 記事はカテゴリごとに分けて並べる
+const news = categories.map((c) => ({ ...c, posts: posts.filter((p) => p.data.category === c.slug).slice(0, 3) })).filter((c) => c.posts.length > 0).slice(0, 2);
+// 特長に添える写真は、コースと校舎の写真から順に選ぶ
+const photos = [...courses.map((c) => c.image), ...schools.map((s) => s.image)].filter((p) => p.src);
+const about = nav.footer.filter((n) => /^\/(history|outline|school|voice-of-students)\//.test(n.url));
+---
+<Shell title={home.seo.title} description={home.seo.description} image={home.seo.image}>
+  <section class="lg:grid lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_27rem]">
+    <div class="relative lg:min-h-[35rem]">
+      {hero.image.src && <Picture src={hero.image.src} alt={hero.image.alt} sizes="(min-width: 1024px) 70vw, 100vw" priority class="aspect-[4/3] w-full object-cover object-[50%_40%] sm:aspect-[2/1] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full" />}
+      <div class="relative bg-green px-5 py-7 text-white max-lg:-mt-10 max-lg:mr-5 sm:px-8 lg:absolute lg:bottom-0 lg:left-0 lg:w-[33rem] lg:py-9 xl:pl-[max(2.5rem,calc((100vw-76rem)/2+2rem))] xl:w-[max(36rem,calc((100vw-76rem)/2+36rem))]">
+        <h1 class="text-[1.85rem] leading-[1.4] whitespace-pre-line sm:text-[2.5rem]">{hero.heading}</h1>
+        <Text value={hero.body} class="mt-3 text-[0.95rem] leading-[1.8]" />
+      </div>
+    </div>
+    <div class="flex flex-col bg-ivory px-5 py-8 sm:px-8 lg:py-9">
+      <h2 class="border-b-2 border-green pb-3 text-xl">{home.courses.heading}</h2>
+      <ul class="flex-1">
+        {courses.map((c) => (
+          <li class="border-b border-line">
+            <a href={`/course/${c.slug}/`} class="group block py-5">
+              <span class="tri flex items-baseline gap-2.5 text-lg leading-snug font-bold text-green group-hover:underline group-hover:underline-offset-4">{c.name}</span>
+              <span class="mt-2 grid grid-cols-[4.5rem_1fr] gap-x-2 pl-5 text-[0.925rem] leading-relaxed">
+                {c.target && <><span class="text-ink-soft">対象</span><span>{c.target}</span></>}
+                {c.duration && <><span class="text-ink-soft">受講時間</span><span>{c.duration}</span></>}
+                {c.price && <><span class="text-ink-soft">受講料</span><span class="font-bold">{c.price}</span></>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {hero.ctas[0] && <a href={hero.ctas[0].url} class="tri btn btn-primary mt-6 w-full">{hero.ctas[0].label}</a>}
+    </div>
+  </section>
+
+  {guides.items.length > 0 && (
+    <section aria-labelledby="guides-heading" class="border-y border-line">
+      <div class="wrap grid max-lg:px-0 lg:grid-cols-[13rem_1fr]">
+        <h2 id="guides-heading" class="flex items-center bg-green-pale px-5 py-3 text-lg text-green sm:px-8 lg:px-6">{guides.heading || '目的から探す'}</h2>
+        <ul class="grid sm:grid-cols-2">
+          {guides.items.map((g) => (
+            <li class="border-line max-sm:border-t sm:border-r sm:[&:nth-child(n+3)]:border-t">
+              <a href={g.url} class="tri flex h-full items-baseline gap-3 px-5 py-4 text-green hover:bg-ivory sm:px-6">
+                <span class="text-ink"><span class="block font-bold">{g.title}</span>{g.body && <span class="block text-sm text-ink-soft">{g.body}</span>}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {news.length > 0 && (
+    <section class="wrap section !pb-0" aria-label={home.columns.heading}>
+      <div class:list={['grid gap-10 lg:gap-12', news.length > 1 && 'lg:grid-cols-2']}>
+        {news.map((c) => (
+          <div>
+            <h2 class="band">{c.name}</h2>
+            <NewsList posts={c.posts} />
+            <p class="mt-2 text-right"><a href={`/column/category/${c.slug}/`} class="tri more" aria-label={`${c.name}の一覧`}>一覧</a></p>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="wrap section" aria-labelledby="courses-heading">
+    <h2 id="courses-heading" class="band">コースの比較</h2>
+    {home.courses.body && <p class="mt-5 mb-7">{home.courses.body}</p>}
+    <CourseCompare />
+    <p class="mt-4 text-right"><a href="/course/" class="tri more">{coursePage.title}</a></p>
+  </section>
+
+  {coursePage.flow.length > 0 && (
+    <section class="bg-ivory" aria-labelledby="flow-heading">
+      <div class="wrap section">
+        <h2 id="flow-heading" class="mb-7 text-2xl sm:text-[1.75rem]">受講までの流れ</h2>
+        <Flow />
+      </div>
+    </section>
+  )}
+
+  <section class="wrap section grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-14" aria-labelledby="features-heading">
+    <div>
+      <h2 id="features-heading" class="band">{features.heading}</h2>
+      {features.items.map((f, i) => (
+        <div class="flow-root border-b border-line py-6 sm:grid sm:grid-cols-[13rem_1fr] sm:gap-7">
+          {photos[i] && <Picture src={photos[i]!.src} alt="" sizes="208px" class="aspect-[4/3] object-cover max-sm:float-right max-sm:mb-2 max-sm:ml-4 max-sm:w-28 sm:w-full" />}
+          <div class:list={[!photos[i] && 'sm:col-span-2']}><h3 class="h3">{f.title}</h3><Text value={f.body} class="mt-2" /></div>
+        </div>
+      ))}
+    </div>
+    <div class="self-start">
+      <div class="border-t-[3px] border-green bg-green-pale px-6 py-6">
+        <h3 class="text-base">{results.heading}</h3>
+        <p class="mt-1 font-bold text-green"><span class="text-4xl leading-tight tabular-nums">{results.number}</span><span class="ml-1">{results.unit}</span></p>
+        <Text value={results.body} class="mt-3 text-sm" />
+      </div>
+      <ul class="mt-6 border-t border-line">
+        {about.map((n) => <li class="border-b border-line"><a href={n.url} class="tri flex min-h-14 items-center gap-3 px-2 font-bold text-green hover:bg-ivory">{n.label}</a></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-green-pale" aria-labelledby="schools-heading">
+    <div class="wrap section">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-x-6">
+        <h2 id="schools-heading" class="text-2xl sm:text-[1.75rem]">{home.schools.heading}</h2>
+        <a href="/school/" class="tri more">校舎一覧</a>
+        {home.schools.body && <p class="mt-2 w-full">{home.schools.body}</p>}
+      </div>
+      <ul class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">{schools.map((s) => <li><SchoolTile school={s} /></li>)}</ul>
+    </div>
+  </section>
+
+  {(voices.length > 0 || faq.length > 0) && (
+    <div class="wrap section grid gap-12 lg:grid-cols-2">
+      {voices.length > 0 && (
+        <section aria-labelledby="voices-heading">
+          <h2 id="voices-heading" class="band">{home.voices.heading}</h2>
+          {home.voices.body && <p class="mt-5">{home.voices.body}</p>}
+          {voices.map((v) => <VoiceItem voice={v} />)}
+          <Text value={voicePage.note} class="mt-4 text-sm text-ink-soft" />
+          <p class="mt-1 text-right"><a href="/voice-of-students/" class="tri more" aria-label={`${home.voices.heading}の一覧`}>一覧</a></p>
+        </section>
+      )}
+      {faq.length > 0 && (
+        <section aria-labelledby="faq-heading">
+          <h2 id="faq-heading" class="band">{faqPage.title}</h2>
+          <FaqList items={faq} />
+          <p class="mt-2 text-right"><a href="/qa/" class="tri more" aria-label={`${faqPage.title}の一覧`}>一覧</a></p>
+        </section>
+      )}
+    </div>
+  )}
+
+  <ContactBlock />
+</Shell>

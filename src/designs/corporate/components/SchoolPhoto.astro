@@ -1,0 +1,11 @@
+---
+/** 校舎の写真。写真がない校舎は学院のマークを表示して、並びをそろえる */
+import { single, type School } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+interface Props { school: School; sizes: string; class?: string }
+const { school, sizes, class: className } = Astro.props;
+const { icon } = await single('site');
+---
+{school.image.src
+  ? <Picture src={school.image.src} alt="" sizes={sizes} class={`${className} object-cover object-[50%_25%]`} />
+  : <span class={`${className} grid place-items-center bg-sand`}>{icon && <Picture src={icon} alt="" sizes="48px" class="size-11 opacity-80" />}</span>}

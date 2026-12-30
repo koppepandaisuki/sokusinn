@@ -1,0 +1,129 @@
+---
+import Shell from '../Shell.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import CoursePanel from '../components/CoursePanel.astro';
+import IndexRows from '../components/IndexRows.astro';
+import NewsList from '../components/NewsList.astro';
+import VoiceItem from '../components/VoiceItem.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { getColumns, getCourses, getSchools, getVoices, groupByRegion, single } from '@/lib/content';
+
+const home = await single('home');
+const { hero, guides, features, results } = home;
+const about = await single('about');
+const people = await single('people');
+const faqPage = await single('faqPage');
+const courses = await getCourses();
+const schools = await getSchools();
+const regions = groupByRegion(schools);
+const branches = schools.filter((s) => !s.headquarters);
+const prefectures = new Set(branches.map((s) => s.prefecture)).size;
+const voices = (await getVoices()).filter((v) => v.featured).slice(0, 2);
+const voicePage = await single('voicePage');
+const posts = (await getColumns()).slice(0, 4);
+const pages = [
+  { label: about.title, url: '/history/', body: about.lead },
+  { label: people.title, url: '/outline/', body: people.lead },
+  { label: faqPage.title, url: '/qa/', body: faqPage.lead },
+];
+---
+<Shell title={home.seo.title} description={home.seo.description} image={home.seo.image}>
+  <section class="wrap pt-10 lg:pt-20">
+    <div class="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-end lg:gap-16">
+      <h1 class="text-[clamp(2.05rem,9.2vw,3.5rem)] leading-[1.3]! tracking-[0.01em]! whitespace-pre-line lg:text-[clamp(3.5rem,5.4vw,4.75rem)]">{hero.heading}</h1>
+      <Text value={hero.body} class="lg:pb-2" />
+    </div>
+  </section>
+  {hero.image.src && (
+    <div class="relative mt-9 lg:mt-14">
+      <div class="absolute inset-x-0 bottom-0 h-1/2 bg-sand" aria-hidden="true"></div>
+      <div class="relative mx-auto max-w-[84rem] lg:px-14"><Picture src={hero.image.src} alt={hero.image.alt} sizes="(min-width: 1344px) 1232px, 100vw" priority class="aspect-[4/3] w-full object-cover object-[50%_40%] sm:aspect-[2/1] lg:aspect-[21/9]" /></div>
+    </div>
+  )}
+
+  {guides.items.length > 0 && (
+    <section class="bg-sand" aria-labelledby="guides-heading">
+      <div class="wrap py-10 lg:py-14">
+        <h2 id="guides-heading" class="text-base">{guides.heading || '目的から探す'}</h2>
+        <ul class="mt-3 grid gap-x-10 border-t border-ink sm:grid-cols-2">
+          {guides.items.map((g) => <li class="border-b border-line"><a href={g.url} class="go flex min-h-15 items-center justify-between gap-5 py-3 leading-snug font-medium hover:text-accent">{g.title}</a></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="wrap section split" aria-labelledby="columns-heading">
+      <div>
+        <h2 id="columns-heading" class="h-xl">{home.columns.heading}</h2>
+        {home.columns.body && <p class="mt-4">{home.columns.body}</p>}
+        <a href="/column/" class="go more mt-3 lg:mt-6">一覧を見る</a>
+      </div>
+      <NewsList posts={posts} />
+    </section>
+  )}
+
+  <section class="wrap pb-16 lg:pb-28" aria-labelledby="courses-heading">
+    <div class="split mb-9 lg:mb-12 lg:items-end">
+      <h2 id="courses-heading" class="h-xl">{home.courses.heading}</h2>
+      <div class="flex flex-wrap items-end justify-between gap-x-8">{home.courses.body && <p class="max-w-[34rem]">{home.courses.body}</p>}<a href="/course/" class="go more">コース・料金</a></div>
+    </div>
+    <div class="grid gap-14 md:grid-cols-2 md:gap-10 lg:gap-14">{courses.map((c) => <CoursePanel course={c} />)}</div>
+  </section>
+
+  <section class="bg-sand" aria-labelledby="features-heading">
+    <div class="wrap section">
+      <div class="split">
+        <h2 id="features-heading" class="h-xl">{features.heading}</h2>
+        <dl class="border-t border-ink">
+          {features.items.map((f) => <div class="border-b border-line py-7 lg:grid lg:grid-cols-[14rem_1fr] lg:gap-10 lg:py-9"><dt class="text-xl leading-snug font-medium">{f.title}</dt><dd><Text value={f.body} class="mt-2.5 lg:mt-0" /></dd></div>)}
+        </dl>
+      </div>
+      <div class="split mt-14 lg:mt-24">
+        <h3 class="text-xl lg:pt-3">{results.heading}</h3>
+        <div class="sm:flex sm:items-end sm:gap-10">
+          <p class="shrink-0 leading-none font-medium"><span class="text-[4rem] tabular-nums lg:text-[5.5rem]">{results.number}</span><span class="ml-2 text-xl">{results.unit}</span></p>
+          <Text value={results.body} class="mt-4 sm:mt-0" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section split" aria-labelledby="schools-heading">
+    <div>
+      <h2 id="schools-heading" class="h-xl">{home.schools.heading}</h2>
+      <p class="mt-4">{prefectures}都道府県に{branches.length}校。{home.schools.body}</p>
+      <a href="/school/" class="go more mt-3 lg:mt-6">校舎一覧</a>
+    </div>
+    <dl class="grid gap-x-12 self-start border-t border-ink sm:grid-cols-2">
+      {regions.map((r) => (
+        <div class="grid grid-cols-[6.5rem_1fr] border-b border-line py-4">
+          <dt class="py-1 text-ink-soft">{r.name}</dt>
+          <dd class="flex flex-wrap gap-x-5">{r.schools.map((s) => <a href={`/school/${s.slug}/`} class="inline-block py-1 font-medium hover:text-accent hover:underline hover:underline-offset-4">{s.name}</a>)}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  {voices.length > 0 && (
+    <section class="wrap split pb-16 lg:pb-28" aria-labelledby="voices-heading">
+      <div>
+        <h2 id="voices-heading" class="h-xl">{home.voices.heading}</h2>
+        {home.voices.body && <p class="mt-4">{home.voices.body}</p>}
+        <a href="/voice-of-students/" class="go more mt-3 lg:mt-6">一覧を見る</a>
+      </div>
+      <div>
+        <div class="grid gap-10 md:grid-cols-2">{voices.map((v) => <VoiceItem voice={v} />)}</div>
+        <Text value={voicePage.note} class="mt-8 text-sm text-ink-soft" />
+      </div>
+    </section>
+  )}
+
+  <section class="wrap pb-16 lg:pb-28" aria-labelledby="about-heading">
+    <h2 id="about-heading" class="h-xl mb-8 lg:mb-10">学院情報</h2>
+    <IndexRows items={pages} />
+  </section>
+
+  <ContactBlock />
+</Shell>

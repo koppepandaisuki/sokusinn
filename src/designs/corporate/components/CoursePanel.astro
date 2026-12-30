@@ -1,0 +1,18 @@
+---
+import type { Course } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+interface Props { course: Course; level?: 'h2' | 'h3' }
+const { course, level: Heading = 'h3' } = Astro.props;
+---
+<a href={`/course/${course.slug}/`} class="group block">
+  {course.image.src && <span class="block overflow-hidden"><Picture src={course.image.src} alt={course.image.alt} sizes="(min-width: 768px) 600px, 100vw" class="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" /></span>}
+  <span class="mt-6 flex items-start justify-between gap-6">
+    <Heading class="text-[1.4rem] group-hover:text-accent sm:text-[1.7rem]">{course.name}</Heading>
+    <span class="go mt-1.5 text-accent sm:mt-3" aria-hidden="true"></span>
+  </span>
+  {course.summary && <span class="mt-3 block">{course.summary}</span>}
+  <span class="mt-4 flex flex-wrap gap-x-7 text-[0.95rem] text-ink-soft">
+    {course.duration && <span>{course.duration}</span>}
+    {course.price && <span>受講料 {course.price}</span>}
+  </span>
+</a>

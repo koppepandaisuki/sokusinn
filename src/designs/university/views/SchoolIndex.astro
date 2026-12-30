@@ -1,0 +1,38 @@
+---
+import Page from '../Page.astro';
+import SchoolPhoto from '../components/SchoolPhoto.astro';
+import Text from '@/components/Text.astro';
+import { getSchools, groupByRegion, single, telHref } from '@/lib/content';
+import { localBusiness } from '@/lib/schema';
+const page = await single('schoolPage');
+const schools = await getSchools();
+const hq = schools.filter((s) => s.headquarters);
+const groups = [...(hq.length ? [{ name: '本部', schools: hq }] : []), ...groupByRegion(schools.filter((s) => !s.headquarters))];
+const { orgName } = await single('site');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} schema={schools.map((s) => localBusiness(s, orgName))} wide>
+  <nav aria-label="地域から探す">
+    <ul class="grid grid-cols-3 gap-px border border-line bg-line lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+      {groups.map((g, i) => <li><a href={`#area-${i}`} class="grid min-h-13 place-content-center bg-white px-2 text-center text-[0.95rem] leading-snug font-bold text-green hover:bg-green-pale">{g.name}</a></li>)}
+    </ul>
+  </nav>
+  {groups.map((g, i) => (
+    <section id={`area-${i}`} class="mt-12">
+      <h2 class="band">{g.name}{g.schools.length > 1 && <span class="ml-3 text-sm font-normal">{g.schools.length}校</span>}</h2>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        {g.schools.map((s) => (
+          <li class="grid grid-cols-[6.5rem_1fr] border border-line sm:grid-cols-1 sm:grid-rows-[auto_1fr]">
+            <SchoolPhoto school={s} sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 104px" class="h-full w-full sm:aspect-[16/9] sm:h-auto" />
+            <div class="min-w-0 px-4 py-3.5 sm:px-5 sm:py-4">
+              <h3 class="text-lg leading-snug"><a href={`/school/${s.slug}/`} class="link">{s.name}</a></h3>
+              <p class="mt-1.5 text-sm leading-relaxed">{s.prefecture}{s.address}</p>
+              {s.phones[0] && <p class="text-sm">電話 <a href={telHref(s.phones[0])} class="inline-block py-1 font-bold tabular-nums" aria-label={`${s.name}に電話する ${s.phones[0]}`}>{s.phones[0]}</a></p>}
+              {s.summary && <p class="mt-1.5 text-sm leading-relaxed text-ink-soft max-sm:hidden">{s.summary}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <Text value={page.note} class="notice mt-10" />
+</Page>

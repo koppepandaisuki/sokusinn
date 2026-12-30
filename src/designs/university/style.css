@@ -1,0 +1,67 @@
+/* 大学・専門学校風: 白と生成りに深緑。帯の見出し、比較表、手順、校舎の一覧で学校案内らしく見せる */
+@import 'tailwindcss' source(none);
+@source './';
+@source '../../components/{Picture,Text}.astro';
+
+@theme {
+  --color-ivory: #f7f4ec;       /* 見出しの帯、区切りの面 */
+  --color-ivory-deep: #ebe5d6;
+  --color-line: #d3cdbd;        /* 罫線 */
+  --color-ink: #242624;         /* 本文 */
+  --color-ink-soft: #595a52;    /* 補足の文字 */
+  --color-green: #1e4d3c;       /* 学院の色。帯、主ボタン */
+  --color-green-deep: #133528;
+  --color-green-pale: #e6eee8;
+  --color-link: #14614a;
+  --color-red: #b3261e;         /* 必須、注意だけに使う */
+
+  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'BIZ UDPGothic', 'Yu Gothic Medium', Meiryo, sans-serif;
+}
+
+:root { --switcher-space: var(--color-green-deep); --switcher-bottom: 1rem; }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { @apply bg-white font-sans text-ink antialiased; line-height: 1.8; overflow-wrap: anywhere; line-break: strict; }
+  h1, h2, h3 { @apply font-bold; line-height: 1.45; letter-spacing: 0.02em; word-break: auto-phrase; text-wrap: pretty; }
+  img { height: auto; }
+  :focus-visible { outline: 3px solid #c98a00; outline-offset: 2px; box-shadow: 0 0 0 2px #fff; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8; }
+  .section { @apply py-12 lg:py-18; }
+
+  .btn { @apply inline-flex min-h-13 items-center justify-center gap-3 border-2 px-6 py-2.5 text-center leading-snug font-bold no-underline transition-colors; }
+  .btn-primary { @apply border-green bg-green text-white hover:border-green-deep hover:bg-green-deep; }
+  .btn-outline { @apply border-green bg-white text-green hover:bg-green-pale; }
+  .btn-white { @apply border-white bg-white text-green hover:bg-green-pale; }
+
+  /* 右向きの三角。リンクの行き先があることを示す */
+  .tri::before { content: ''; @apply inline-block shrink-0 border-y-[0.32em] border-l-[0.5em] border-y-transparent border-l-current; }
+  .more { @apply inline-flex min-h-11 items-center gap-2 font-bold text-link hover:underline hover:underline-offset-4; }
+  .link { @apply text-link underline decoration-1 underline-offset-4 hover:decoration-2; }
+
+  /* 見出しの帯 */
+  .band { @apply border-t-[3px] border-green bg-ivory px-4 py-3 text-xl sm:px-6 sm:text-2xl; }
+  .h3 { @apply text-lg text-green sm:text-xl; }
+
+  .spec { @apply border-t border-line; }
+  .spec > div { @apply grid border-b border-line sm:grid-cols-[11rem_1fr]; }
+  .spec dt { @apply bg-green-pale px-4 py-2 font-bold sm:px-5 sm:py-4; }
+  .spec dd { @apply px-4 py-3.5 sm:px-6 sm:py-4; }
+
+  .notice { @apply bg-ivory px-5 py-4 sm:px-6; }
+
+  .prose { @apply space-y-6; }
+  .prose h2 { @apply mt-12 border-t-[3px] border-green bg-ivory px-4 py-3 text-xl sm:px-6 sm:text-2xl; }
+  .prose h3 { @apply mt-9 text-lg text-green sm:text-xl; }
+  .prose ul { @apply list-disc space-y-1 pl-6; }
+  .prose ol { @apply list-decimal space-y-1 pl-6; }
+  .prose a { @apply text-link underline underline-offset-4 hover:decoration-2; }
+  .prose blockquote { @apply bg-ivory px-6 py-4; }
+  .prose table { @apply block w-full overflow-x-auto; }
+  .prose th, .prose td { @apply border border-line px-3 py-2 text-left; }
+  .prose th { @apply bg-green-pale; }
+}

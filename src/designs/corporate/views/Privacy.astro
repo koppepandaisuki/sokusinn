@@ -1,0 +1,12 @@
+---
+import Page from '../Page.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+const page = await single('privacy');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} cta={false}>
+  <div class="border-t border-line">
+    {page.sections.map((s) => <section class="border-b border-line py-8 lg:py-10"><h2 class="text-xl">{s.heading}</h2><Text value={s.body} class="mt-3" /></section>)}
+  </div>
+  {page.updated && <p class="mt-8 text-right">{page.updated}</p>}
+</Page>
