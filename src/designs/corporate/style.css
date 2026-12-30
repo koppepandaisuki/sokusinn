@@ -22,6 +22,7 @@
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   body { @apply bg-white font-sans text-ink antialiased; line-height: 1.9; overflow-wrap: anywhere; line-break: strict; }
   h1, h2, h3 { @apply font-medium; line-height: 1.45; letter-spacing: 0.02em; font-feature-settings: 'palt'; word-break: auto-phrase; text-wrap: pretty; }
+  p, dd, li { text-wrap: pretty; }
   img { height: auto; }
   :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
 }

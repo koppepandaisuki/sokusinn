@@ -8,7 +8,7 @@ const { voice } = Astro.props;
 <figure class="grid gap-x-6 gap-y-3 border-b border-line py-6 sm:grid-cols-[9rem_1fr] sm:px-4">
   <figcaption>
     {voice.image.src && <Picture src={voice.image.src} alt={voice.image.alt} sizes="144px" class="mb-3 aspect-square w-28 object-cover sm:w-full" />}
-    <span class="block leading-snug font-bold">{voice.name}</span>{voice.area && <span class="text-sm text-ink-soft">{voice.area}</span>}
+    <span class="block leading-snug font-bold [word-break:auto-phrase]">{voice.name}</span>{voice.area && <span class="text-sm text-ink-soft">{voice.area}</span>}
   </figcaption>
   <blockquote><Text value={voice.body} /></blockquote>
 </figure>
