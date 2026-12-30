@@ -1,0 +1,50 @@
+---
+import { single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+const site = await single('site');
+const nav = await single('navigation');
+const path = Astro.url.pathname;
+const current = (url: string) => (path.startsWith(url) && url !== '/' ? 'page' : undefined);
+const menu = nav.footer.filter((n) => !/^\/(privacy|legal)\//.test(n.url));
+---
+<header class="sticky top-0 z-40 bg-white/95">
+  <div class="mx-auto flex h-17 max-w-[96rem] items-center justify-between gap-6 px-5 lg:h-23 lg:px-10">
+    <a href="/" class="flex min-h-11 min-w-0 items-center font-serif text-lg">
+      {site.logo.src
+        ? <Picture src={site.logo.src} alt={site.logo.alt || site.name} sizes="288px" priority class="w-full max-w-56 xl:max-w-72" />
+        : site.name}
+    </a>
+    <nav aria-label="メインメニュー" class="hidden lg:block">
+      <ul class="flex items-center gap-6 text-[0.8125rem] xl:gap-9 xl:text-sm">
+        {nav.header.map((n) => <li><a href={n.url} aria-current={current(n.url)} class="relative inline-flex min-h-11 items-center whitespace-nowrap after:absolute after:inset-x-0 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-bronze after:transition-transform after:duration-300 hover:after:scale-x-100 aria-[current=page]:text-bronze aria-[current=page]:after:scale-x-100">{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <details class="group shrink-0 lg:hidden" id="mobile-menu">
+      <summary class="grid size-12 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden">
+        <span class="sr-only">メニュー</span>
+        <span class="relative block h-3 w-7" aria-hidden="true">
+          <i class="absolute inset-x-0 top-0 h-px bg-ink transition duration-300 group-open:top-1.5 group-open:rotate-[24deg]"></i>
+          <i class="absolute inset-x-0 bottom-0 h-px bg-ink transition duration-300 group-open:bottom-[5px] group-open:-rotate-[24deg]"></i>
+        </span>
+      </summary>
+      <nav aria-label="メニュー" class="absolute inset-x-0 top-full h-[calc(100dvh-4.25rem)] overflow-y-auto bg-shell px-8 pt-6 pb-44">
+        <ul>
+          {menu.map((n) => <li class="border-b border-line"><a href={n.url} aria-current={current(n.url)} class="flex min-h-15 items-center font-serif text-lg tracking-[0.1em] aria-[current=page]:text-bronze">{n.label}</a></li>)}
+        </ul>
+        {site.phone && <p class="mt-8 text-center"><a href={telHref(site.phone)} class="inline-block py-1 font-serif text-2xl tracking-wider">{site.phone}</a>{site.hours && <span class="block text-xs text-ink-soft">{site.hours}</span>}</p>}
+      </nav>
+    </details>
+  </div>
+</header>
+<script>
+  const menu = document.getElementById('mobile-menu') as HTMLDetailsElement | null;
+  menu?.addEventListener('toggle', () => { document.documentElement.style.overflow = menu.open ? 'hidden' : ''; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+  // メニューを開いたまま画面を広げたときに、スクロールできなくなるのを防ぐ
+  matchMedia('(width >= 64rem)').addEventListener('change', () => { if (menu) menu.open = false; });
+</script>

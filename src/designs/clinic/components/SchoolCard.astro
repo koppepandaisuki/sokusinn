@@ -1,0 +1,11 @@
+---
+import type { School } from '@/lib/content';
+import SchoolPhoto from './SchoolPhoto.astro';
+interface Props { school: School; level?: 'h3' | 'p'; ratio?: string; sizes: string }
+const { school, level: Heading = 'h3', ratio = 'aspect-[4/5]', sizes } = Astro.props;
+---
+<a href={`/school/${school.slug}/`} class="group block">
+  <span class={`block overflow-hidden ${ratio}`}><SchoolPhoto school={school} sizes={sizes} class="h-full w-full transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none" /></span>
+  <Heading class="mt-4 font-serif text-[1.05rem] leading-snug tracking-[0.08em] group-hover:text-bronze">{school.name}</Heading>
+  <span class="mt-1 block text-xs leading-relaxed text-ink-soft">{school.prefecture}{school.instructor && ` 師範 ${school.instructor}`}</span>
+</a>

@@ -1,0 +1,127 @@
+---
+import Shell from '../Shell.astro';
+import ColumnRows from '../components/ColumnRows.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+import CourseTall from '../components/CourseTall.astro';
+import SchoolCard from '../components/SchoolCard.astro';
+import VoiceQuote from '../components/VoiceQuote.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { getColumns, getCourses, getSchools, getVoices, groupByRegion, single } from '@/lib/content';
+
+const home = await single('home');
+const { hero, guides, features, results } = home;
+const courses = await getCourses();
+const schools = await getSchools();
+const withPhoto = schools.filter((s) => s.image.src);
+const voices = (await getVoices()).filter((v) => v.featured).slice(0, 4);
+const posts = (await getColumns()).slice(0, 3);
+const coursePhotos = courses.map((c) => c.image).filter((i) => i.src);
+const branches = schools.filter((s) => !s.headquarters).length;
+// 入口の写真は、リンク先のコースや校舎に登録されているものを使う
+const guidePhoto = (url: string) => {
+  const course = courses.find((c) => url.startsWith(`/course/${c.slug}/`));
+  if (course?.image.src) return course.image.src;
+  if (url.startsWith('/school/')) return withPhoto[Math.floor(withPhoto.length / 2)]?.image.src ?? hero.image.src;
+  return hero.image.src;
+};
+---
+<Shell title={home.seo.title} description={home.seo.description} image={home.seo.image}>
+  <section class="relative">
+    <div class="grid gap-1 lg:h-[min(calc(100dvh-9rem),44rem)] lg:min-h-[34rem] lg:grid-cols-[1.75fr_1fr]">
+      {hero.image.src && <div class="relative h-[26rem] sm:h-[34rem] lg:h-auto"><Picture src={hero.image.src} alt={hero.image.alt} sizes="(min-width: 1024px) 64vw, 100vw" priority class="absolute inset-0 h-full w-full object-cover" /></div>}
+      {coursePhotos[0] && <div class="relative hidden lg:block"><Picture src={coursePhotos[0].src} alt={coursePhotos[0].alt} sizes="36vw" priority class="absolute inset-0 h-full w-full object-cover object-[60%_50%]" /></div>}
+    </div>
+    <div class="absolute bottom-0 left-6 bg-white px-6 pt-8 pb-6 sm:left-10 sm:px-9 sm:pt-12 lg:left-[64%] lg:-translate-x-1/2 lg:px-12 lg:pt-16 lg:pb-12">
+      <h1 class="tate text-[1.45rem] leading-[1.9] tracking-[0.16em] whitespace-pre-line sm:text-[1.9rem] lg:text-[2.2rem]">{hero.heading}</h1>
+    </div>
+  </section>
+
+  <section class="wrap-text pt-14 pb-20 text-center lg:pt-24 lg:pb-28" aria-label="学院の紹介">
+    <div class="font-serif text-base leading-[2.4] tracking-[0.08em] sm:text-lg sm:leading-[2.5]"><Text value={hero.body} /></div>
+    <div class="mt-10 grid gap-3 sm:flex sm:justify-center">{hero.ctas.map((c, i) => <a href={c.url} class:list={['btn sm:min-w-52', i === 0 ? 'btn-primary' : 'btn-outline']}>{c.label}</a>)}</div>
+  </section>
+
+  {guides.items.length > 0 && (
+    <section class="bg-shell" aria-labelledby="guides-heading">
+      <div class="wrap py-16 lg:py-24">
+        <h2 id="guides-heading" class="title text-center">{guides.heading || '目的から探す'}</h2>
+        <ul class="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 lg:mt-14 lg:grid-cols-4 lg:gap-x-10">
+          {guides.items.map((g) => (
+            <li><a href={g.url} class="group block text-center">
+              {guidePhoto(g.url) && <span class="mx-auto block aspect-square w-full max-w-52 overflow-hidden rounded-full"><Picture src={guidePhoto(g.url)} alt="" sizes="208px" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" /></span>}
+              <span class="mt-5 block font-serif text-[0.95rem] leading-relaxed tracking-[0.05em] group-hover:text-bronze sm:text-[1.05rem]">{g.title}</span>
+              {g.body && <span class="mt-2 block text-xs leading-relaxed text-ink-soft">{g.body}</span>}
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="features-heading">
+    <div class="wrap lg:grid lg:grid-cols-[4.5rem_1fr] lg:gap-20">
+      <h2 id="features-heading" class="title lg:tate lg:leading-[1.8]">{features.heading}</h2>
+      <div class="mt-8 lg:mt-0">
+        <dl class="grid gap-10 lg:gap-14">
+          {features.items.map((f) => <div class="grid gap-3 border-b border-line pb-10 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:pb-14"><dt class="font-serif text-xl leading-relaxed tracking-[0.08em] sm:text-[1.4rem]">{f.title}</dt><dd><Text value={f.body} /></dd></div>)}
+        </dl>
+        <p class="mt-8 flex flex-wrap gap-x-12"><a href="/history/" class="line-arrow more">中国足心道とは</a><a href="/outline/" class="line-arrow more">創始者・運営体制</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-20 lg:pb-32" aria-labelledby="courses-heading">
+    <div class="wrap">
+      <div class="text-center"><h2 id="courses-heading" class="title">{home.courses.heading}</h2><Text value={home.courses.body} class="mt-4" /></div>
+      <div class="mt-12 grid gap-16 md:grid-cols-2 md:gap-10 lg:mt-16 lg:gap-16">{courses.map((c, i) => <div class:list={[i % 2 === 1 && 'md:mt-28']}><CourseTall course={c} /></div>)}</div>
+    </div>
+  </section>
+
+  <section class="bg-ink text-white" aria-labelledby="results-heading">
+    <div class="wrap-text py-20 text-center lg:py-28">
+      <h2 id="results-heading" class="text-xl sm:text-2xl">{results.heading}</h2>
+      <p class="mt-5 font-serif"><span class="text-[4rem] leading-none tracking-[0.04em] sm:text-[5.5rem]">{results.number}</span><span class="ml-3 text-xl">{results.unit}</span></p>
+      <Text value={results.body} class="mt-6 text-white/90" />
+    </div>
+  </section>
+
+  <section class="section overflow-hidden" aria-labelledby="schools-heading">
+    <div class="wrap">
+      <h2 id="schools-heading" class="title">{home.schools.heading}</h2>
+      <Text value={home.schools.body} class="mt-4 max-w-2xl" />
+    </div>
+    {withPhoto.length > 0 && (
+      <ul class="mt-10 flex snap-x snap-mandatory scroll-px-6 gap-5 overflow-x-auto px-6 pb-6 lg:mt-14 lg:gap-8 lg:scroll-px-[max(2.5rem,calc((100vw-76rem)/2+2.5rem))] lg:px-[max(2.5rem,calc((100vw-76rem)/2+2.5rem))]" tabindex="0" aria-label="校舎の写真(横に動かして見られます)">
+        {withPhoto.map((s) => <li class="w-52 shrink-0 snap-start lg:w-64"><SchoolCard school={s} sizes="256px" /></li>)}
+      </ul>
+    )}
+    <div class="wrap mt-10">
+      <dl class="grid gap-x-12 border-t border-line text-sm lg:grid-cols-2">
+        {groupByRegion(schools).map((r) => <div class="grid grid-cols-[6.5rem_1fr] border-b border-line py-3"><dt class="py-1 font-serif text-bronze">{r.name}</dt><dd class="flex flex-wrap gap-x-5">{r.schools.map((s) => <a href={`/school/${s.slug}/`} class="inline-block py-1 underline decoration-line decoration-1 underline-offset-[6px] hover:text-bronze hover:decoration-bronze">{s.name}</a>)}</dd></div>)}
+      </dl>
+      <p class="mt-8"><a href="/school/" class="line-arrow more">全国{branches}校の一覧を見る</a></p>
+    </div>
+  </section>
+
+  {voices.length > 0 && (
+    <section class="bg-shell" aria-labelledby="voices-heading">
+      <div class="wrap section">
+        <h2 id="voices-heading" class="title text-center">{home.voices.heading}</h2>
+        <Text value={home.voices.body} class="mt-4 text-center" />
+        <div class="mt-12 grid items-start gap-12 md:grid-cols-2 lg:gap-20">{voices.map((v) => <VoiceQuote voice={v} />)}</div>
+        <p class="mt-12 text-center"><a href="/voice-of-students/" class="line-arrow more">卒業生の声をもっと見る</a></p>
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="wrap section" aria-labelledby="columns-heading">
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2"><h2 id="columns-heading" class="title">{home.columns.heading}</h2><a href="/column/" class="line-arrow more">コラム一覧を見る</a></div>
+      <Text value={home.columns.body} class="mt-4" />
+      <div class="mt-10"><ColumnRows posts={posts} level="h3" /></div>
+    </section>
+  )}
+
+  <ContactBlock />
+</Shell>

@@ -1,0 +1,62 @@
+---
+/** 全デザイン共通の土台。<head> の内容と、デザイン候補の切り替えボタンを受け持つ */
+import DesignSwitcher from './DesignSwitcher.astro';
+import { designId } from '@/generated/design';
+import { single } from '@/lib/content';
+import { absolute, organization } from '@/lib/schema';
+import { mediaUrl } from '@/lib/media';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  schema?: Record<string, unknown>[];
+  /** スマホのブラウザ上部の色 */
+  themeColor: string;
+}
+const { title, description, image, type = 'website', noindex = false, schema = [], themeColor } = Astro.props;
+const site = await single('site');
+const seo = await single('seo');
+const design = await single('design');
+
+const suffix = seo.titleSuffix || site.name;
+const fullTitle = title ? `${title} | ${suffix}` : [site.name, site.tagline].filter(Boolean).join(' | ');
+const desc = description || seo.description;
+const canonical = absolute(Astro.url.pathname);
+const ogImage = absolute(mediaUrl(image || seo.image || '/ogp.jpg'));
+// 候補のデザインは、公開中のデザインと同じ内容の別URLになるため検索結果に出さない
+const hidden = noindex || !seo.indexable || designId !== design.active;
+// 文章に「</script>」が含まれていても壊れないようにする
+const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {hidden && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title || fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={themeColor} />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} コラム`} href="/rss.xml" />
+    {[organization(site), ...schema].map((s) => <script type="application/ld+json" is:inline set:html={json(s)} />)}
+  </head>
+  <body>
+    <slot />
+    {design.switcher && <DesignSwitcher />}
+  </body>
+</html>

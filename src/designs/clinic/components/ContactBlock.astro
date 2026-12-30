@@ -1,0 +1,28 @@
+---
+/** ページ下部の案内。写真の上に、白い面を重ねる */
+import { getCourses, single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+const { cta, hero } = await single('home');
+const { title } = await single('contactPage');
+const site = await single('site');
+const photo = (await getCourses()).filter((c) => c.image.src).at(-1)?.image ?? hero.image;
+---
+<section class="relative overflow-hidden bg-shell-deep" aria-labelledby="contact-heading">
+  {photo.src && <Picture src={photo.src} alt="" sizes="100vw" class="absolute inset-0 h-full w-full object-cover" />}
+  <div class="wrap relative py-16 lg:py-28">
+    <div class="mx-auto max-w-3xl bg-white/95 px-6 py-12 text-center sm:px-14 lg:py-16">
+      <h2 id="contact-heading" class="title">{title}</h2>
+      {cta.body && <p class="mt-4">{cta.body}</p>}
+      {site.phone && (
+        <p class="mt-8"><a href={telHref(site.phone)} class="inline-block font-serif text-[2rem] leading-tight tracking-[0.06em] sm:text-[2.5rem]">{site.phone}</a>
+          {site.hours && <span class="mt-1 block text-xs text-ink-soft">{site.hours}</span>}</p>
+      )}
+      <div class="mt-8 grid gap-3 sm:grid-cols-2">
+        {hero.ctas.map((c, i) => <a href={c.url} class:list={['btn px-4', i === 0 ? 'btn-primary sm:col-span-2' : 'btn-outline']}>{c.label}</a>)}
+      </div>
+      {site.sns.map((s) => <p class="mt-6">{s.image
+        ? <a href={s.url} rel="noopener" class="inline-block"><Picture src={s.image} alt={s.label} sizes="240px" class="w-60" /></a>
+        : <a href={s.url} rel="noopener" class="link">{s.label}</a>}</p>)}
+    </div>
+  </div>
+</section>

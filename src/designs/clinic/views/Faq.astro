@@ -1,0 +1,29 @@
+---
+import Page from '../Page.astro';
+import Text from '@/components/Text.astro';
+import { getFaq, single } from '@/lib/content';
+import { faqPage } from '@/lib/schema';
+const page = await single('faqPage');
+const items = await getFaq();
+const groups = [...new Set(items.map((i) => i.category))].map((name) => ({ name, items: items.filter((i) => i.category === name) }));
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} schema={items.length ? [faqPage(items)] : []}>
+  <div class="space-y-16">
+    {groups.map((g) => (
+      <section>
+        <h2 class="text-center text-2xl">{g.name || 'その他'}</h2>
+        <div class="mt-8 border-t border-line">
+          {g.items.map((i) => (
+            <details class="group border-b border-line">
+              <summary class="flex min-h-18 cursor-pointer list-none items-center justify-between gap-6 py-5 font-serif text-[1.05rem] leading-relaxed tracking-[0.05em] hover:text-bronze [&::-webkit-details-marker]:hidden">
+                {i.question}
+                <span class="relative size-4 shrink-0 text-bronze" aria-hidden="true"><i class="absolute inset-x-0 top-1/2 h-px bg-current"></i><i class="absolute inset-y-0 left-1/2 w-px bg-current transition-transform duration-300 group-open:scale-y-0"></i></span>
+              </summary>
+              <Text value={i.answer} class="pb-8" />
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Page>

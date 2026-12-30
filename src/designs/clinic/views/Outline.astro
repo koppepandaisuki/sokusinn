@@ -1,0 +1,24 @@
+---
+import Page from '../Page.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { single } from '@/lib/content';
+const page = await single('people');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} wide>
+  <div class="mx-auto max-w-[60rem] space-y-20 lg:space-y-28">
+    {page.people.map((p) => (
+      <section class="grid gap-x-16 gap-y-8 md:grid-cols-[17rem_1fr]">
+        <div class:list={['grid place-items-center self-start bg-shell', p.image.src ? 'p-8' : 'max-md:hidden aspect-square']}>
+          {p.image.src && <Picture src={p.image.src} alt={p.image.alt} sizes="208px" natural class="max-h-72 w-auto" />}
+        </div>
+        <div>
+          <p class="text-sm text-bronze">{p.role}</p>
+          <h2 class="mt-1 text-[1.75rem] sm:text-[2rem]">{p.name}</h2>
+          {(p.kana || p.years) && <p class="mt-1 text-sm text-ink-soft">{[p.kana, p.years].filter(Boolean).join(' ')}</p>}
+          <Text value={p.bio} class="mt-6" />
+        </div>
+      </section>
+    ))}
+  </div>
+</Page>

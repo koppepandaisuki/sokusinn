@@ -1,0 +1,16 @@
+---
+import Text from '@/components/Text.astro';
+interface Props { items: { question: string; answer: string }[] }
+---
+<div class="border-t border-line">
+  {Astro.props.items.map((i) => (
+    <details class="group border-b border-line">
+      <summary class="flex min-h-14 cursor-pointer list-none items-start gap-4 px-1 py-4 font-semibold hover:bg-beige sm:px-4 [&::-webkit-details-marker]:hidden">
+        <span class="text-blue" aria-hidden="true">Q</span>
+        <span class="flex-1">{i.question}</span>
+        <svg viewBox="0 0 16 16" class="mt-2 size-3.5 shrink-0 text-navy transition-transform group-open:rotate-180" aria-hidden="true"><path d="M2 5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+      </summary>
+      <div class="flex gap-4 bg-beige px-1 py-4 sm:px-4"><span class="font-semibold text-ink-soft" aria-hidden="true">A</span><Text value={i.answer} class="flex-1" /></div>
+    </details>
+  ))}
+</div>

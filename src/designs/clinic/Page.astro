@@ -1,0 +1,53 @@
+---
+/** 下層ページの枠。写真を渡すと見出しの横に大きく表示する */
+import type { ComponentProps } from 'astro/types';
+import Shell from './Shell.astro';
+import ContactBlock from './components/ContactBlock.astro';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+import { breadcrumbs } from '@/lib/schema';
+
+interface Props {
+  title: string;
+  lead?: string;
+  seo?: { title: string; description: string; image: string };
+  description?: string;
+  image?: string;
+  type?: ComponentProps<typeof Shell>['type'];
+  noindex?: boolean;
+  parents?: { label: string; url: string }[];
+  schema?: Record<string, unknown>[];
+  /** 見出しの横に出す写真 */
+  photo?: { src: string; alt: string };
+  /** 本文を広く使う */
+  wide?: boolean;
+  cta?: boolean;
+}
+const { title, lead, seo, description, image, type, noindex, parents = [], schema = [], photo, wide = false, cta = true } = Astro.props;
+const trail = [{ label: 'ホーム', url: '/' }, ...parents, { label: title, url: Astro.url.pathname }];
+const hasPhoto = Boolean(photo?.src);
+---
+<Shell title={seo?.title || title} description={seo?.description || description || lead} image={seo?.image || image}
+  type={type} noindex={noindex} schema={[breadcrumbs(trail), ...schema]}>
+  <div class:list={['relative', hasPhoto ? 'bg-shell' : 'border-b border-line']}>
+    {photo && hasPhoto && (
+      <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:left-1/2"><Picture src={photo.src} alt={photo.alt} sizes="(min-width: 1024px) 50vw, 100vw" priority class="aspect-[16/9] h-full w-full object-cover lg:absolute lg:inset-0 lg:aspect-auto" /></div>
+    )}
+    <div class:list={[hasPhoto ? 'wrap relative lg:flex lg:min-h-[25rem] lg:items-center' : 'wrap-text text-center']}>
+      <div class:list={[hasPhoto ? 'py-12 lg:w-1/2 lg:py-16 lg:pr-16' : 'py-16 lg:py-24']}>
+        <slot name="eyebrow" />
+        <h1 class="text-[1.75rem] sm:text-[2.4rem]">{title}</h1>
+        {lead && <Text value={lead} class="mt-5" />}
+      </div>
+    </div>
+  </div>
+  <nav aria-label="パンくずリスト">
+    <ol class="wrap flex flex-wrap gap-x-3 pt-5 text-xs text-ink-soft">
+      {trail.map((t, i) => i < trail.length - 1
+        ? <li class="flex items-center gap-3"><a href={t.url} class="inline-block py-1 hover:text-bronze hover:underline hover:underline-offset-4">{t.label}</a><span aria-hidden="true">/</span></li>
+        : <li aria-current="page" class="py-1">{t.label}</li>)}
+    </ol>
+  </nav>
+  <div class:list={[wide ? 'wrap' : 'wrap-text', 'pt-12 pb-20 lg:pt-20 lg:pb-32']}><slot /></div>
+  {cta && <ContactBlock />}
+</Shell>

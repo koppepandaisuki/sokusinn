@@ -1,0 +1,66 @@
+---
+import Page from '../Page.astro';
+import PhoneIcon from '../components/PhoneIcon.astro';
+import { getSchools, single, telHref } from '@/lib/content';
+const page = await single('contactPage');
+const site = await single('site');
+const schools = await getSchools();
+// Turnstileのサイトキー(公開してよい値)。未設定の間はデモ動作になり、入力内容をどこにも送信しない
+const siteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const row = 'grid border-b border-line lg:grid-cols-[17rem_1fr]';
+const label = 'flex flex-wrap items-center gap-x-3 bg-beige px-4 py-3 font-semibold sm:px-6 lg:py-5';
+const cell = 'px-0 py-4 sm:px-6';
+const input = 'block w-full min-h-12 rounded-[3px] border border-[#8c857a] bg-white px-3.5 py-2.5 text-base aria-invalid:border-red aria-invalid:bg-[#fdf3f2]';
+const must = 'rounded-[2px] bg-red px-1.5 py-0.5 text-xs leading-normal font-semibold text-white';
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} wide cta={false}>
+  {site.phone && (
+    <div class="border border-line p-5 sm:flex sm:items-center sm:gap-8 sm:p-7">
+      <p class="font-semibold">お電話でのお問い合わせ</p>
+      <p class="mt-1 sm:mt-0"><a href={telHref(site.phone)} class="inline-flex items-center gap-2.5 text-[1.75rem] leading-tight font-semibold text-navy tabular-nums"><PhoneIcon class="size-6" />{site.phone}</a></p>
+      {site.hours && <p class="mt-1 text-sm text-ink-soft sm:mt-0">受付時間 {site.hours}</p>}
+    </div>
+  )}
+  <h2 class="h2 mt-12">お問い合わせフォーム</h2>
+  {!siteKey && <p class="notice mt-6"><strong>デモ版のフォームです。</strong>操作はお試しいただけますが、入力内容は送信も保存もされません。実際のお問い合わせはお電話でお願いいたします。</p>}
+  <noscript><p class="notice mt-6">フォームの送信にはJavaScriptが必要です。お電話またはメールでお問い合わせください。</p></noscript>
+  <form id="contact-form" action="/api/contact" method="post" class="mt-6" data-sitekey={siteKey} data-thanks="/contact/thanks/" novalidate>
+    <p class="mb-4 text-sm"><span class={must}>必須</span> の項目は、必ずご入力ください。</p>
+    <div class="border-t border-line">
+      <fieldset class={row} aria-labelledby="type-label">
+        <legend class="contents"><span id="type-label" class={label}>ご用件 <span class={must}>必須</span></span></legend>
+        <div class={`${cell} grid gap-2 sm:grid-cols-2`}>
+          {page.types.map((t, i) => (
+            <label class="flex min-h-12 cursor-pointer items-center gap-3 rounded-[3px] border border-[#8c857a] px-4 has-checked:border-navy has-checked:bg-navy-pale">
+              <input type="radio" name="type" value={t.label} data-key={t.value} checked={i === 0} class="size-5 accent-navy" />{t.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class={row}><label for="name" class={label}>お名前 <span class={must}>必須</span></label><div class={cell}><input id="name" name="name" required maxlength="100" autocomplete="name" class={input} /></div></div>
+      <div class={row}><label for="email" class={label}>メールアドレス <span class={must}>必須</span></label><div class={cell}><input id="email" name="email" type="email" required maxlength="200" autocomplete="email" class={input} /></div></div>
+      <div class={row}><label for="phone" class={label}>電話番号</label><div class={cell}><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel" class={`${input} lg:max-w-sm`} /></div></div>
+      <div class={row}><label for="address" class={label}>ご住所</label><div class={cell}>
+        <input id="address" name="address" maxlength="300" autocomplete="street-address" aria-describedby={page.note ? 'address-note' : undefined} class={input} />
+        {page.note && <p id="address-note" class="mt-2 text-sm text-ink-soft">{page.note}</p>}
+      </div></div>
+      <div class={row}><label for="school" class={label}>ご希望の校舎</label><div class={cell}>
+        <select id="school" name="school" class={`${input} lg:max-w-sm`}>
+          <option value="">未定・相談したい</option>
+          {schools.map((s) => <option value={s.name} data-key={s.slug}>{s.name}({s.prefecture})</option>)}
+        </select>
+      </div></div>
+      <div class={row}><label for="message" class={label}>お問い合わせ内容</label><div class={cell}><textarea id="message" name="message" rows="7" maxlength="4000" class={input}></textarea></div></div>
+    </div>
+    <div class="hidden" aria-hidden="true"><label>この欄は空のままにしてください<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <div class="mt-8 grid justify-items-center gap-6">
+      <label class="flex min-h-11 items-start gap-3"><input id="agree" type="checkbox" name="agree" value="yes" required class="mt-1.5 size-5 shrink-0 accent-navy" /><span><a href="/privacy/" class="link">プライバシーポリシー</a>に同意する <span class={`ml-1 ${must}`}>必須</span></span></label>
+      {siteKey && <div id="turnstile" class="min-h-[65px]"></div>}
+      <p id="form-error" role="alert" class="w-full border border-red px-5 py-4 text-red" hidden></p>
+      <button type="submit" class="btn btn-primary min-h-14 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-80">{siteKey ? 'この内容で送信する' : '送信を試す(デモ)'}</button>
+    </div>
+  </form>
+</Page>
+<script>
+  import '@/lib/contact-form';
+</script>

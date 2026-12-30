@@ -1,0 +1,22 @@
+---
+/** 下層ページの右側(スマホでは本文の下)に出す案内 */
+import { single, telHref } from '@/lib/content';
+const site = await single('site');
+const nav = await single('navigation');
+const path = Astro.url.pathname;
+const items = nav.footer.filter((n) => !/^\/contact\//.test(n.url));
+---
+<aside class="mt-16 lg:mt-0" aria-label="ご案内">
+  <nav aria-label="学院案内">
+    <p class="bg-navy px-5 py-3 font-semibold text-white">学院案内</p>
+    <ul class="border-x border-line">
+      {items.map((n) => <li class="border-b border-line"><a href={n.url} aria-current={path.startsWith(n.url) ? 'page' : undefined} class="arrow flex min-h-12 items-center justify-between gap-3 px-5 py-2 text-[0.9rem] leading-snug hover:bg-beige aria-[current=page]:bg-beige aria-[current=page]:font-semibold">{n.label}</a></li>)}
+    </ul>
+  </nav>
+  <div class="mt-6 border border-line px-5 py-5">
+    <p class="font-semibold">受講のご相談</p>
+    {site.phone && <p class="mt-1"><a href={telHref(site.phone)} class="inline-block py-1 text-xl font-semibold text-navy tabular-nums">{site.phone}</a></p>}
+    {site.hours && <p class="text-xs text-ink-soft">{site.hours}</p>}
+    <a href="/contact/" class="btn btn-primary mt-4 w-full px-3 text-[0.9rem]">お問い合わせ・資料請求</a>
+  </div>
+</aside>

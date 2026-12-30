@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import designs from './designs/designs.json';
 
 /* CMSは未入力の項目を「なし」「空文字」「null」のいずれかで保存するため、同じ扱いにそろえる */
 const text = z.string().nullish().transform((v) => v?.trim() ?? '');
@@ -55,6 +56,7 @@ export const collections = {
   /* 固定ページ */
   home: file('pages', 'home', z.object({
     hero: z.object({ heading: required('見出し'), body: text, image, ctas: list(link) }),
+    guides: z.object({ heading: text, items: list(z.object({ title: required('案内の見出し'), body: text, url: required('リンク先') })) }).nullish().transform((v) => v ?? { heading: '', items: [] }),
     features: z.object({ heading: required('見出し'), items: list(z.object({ title: required('特長'), body: text })) }),
     results: z.object({ number: required('数字'), unit: text, heading: required('見出し'), body: text }),
     courses: z.object({ heading: required('見出し'), body: text }),
@@ -107,6 +109,7 @@ export const collections = {
     phone: text, hours: text, email: text, postalCode: text, region: text, locality: text, street: text,
     sns: list(link.extend({ image: text })), footerNote: text, trademark: text,
   })),
+  design: file('settings', 'design', z.object({ active: z.enum(designs.map((d) => d.id), 'デザインの一覧にない名前です'), switcher: flag(false) })),
   navigation: file('settings', 'navigation', z.object({ header: list(link), footer: list(link) })),
   banner: file('settings', 'banner', z.object({ enabled: flag(false), text, url: text, start: optionalDate, end: optionalDate })),
   seo: file('settings', 'seo', z.object({ indexable: flag(false), titleSuffix: text, description: required('説明文'), image: text })),

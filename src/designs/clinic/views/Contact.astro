@@ -1,0 +1,54 @@
+---
+import Page from '../Page.astro';
+import { getSchools, single, telHref } from '@/lib/content';
+const page = await single('contactPage');
+const site = await single('site');
+const schools = await getSchools();
+// Turnstileのサイトキー(公開してよい値)。未設定の間はデモ動作になり、入力内容をどこにも送信しない
+const siteKey: string = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const label = 'block font-serif text-[1.05rem] tracking-[0.05em]';
+const input = 'mt-3 block w-full min-h-14 border border-[#93857a] bg-white px-4 py-3 text-base aria-invalid:border-red aria-invalid:bg-[#fdf4f2]';
+const must = 'ml-2 font-sans text-xs text-red';
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} cta={false}>
+  {site.phone && <p class="bg-shell px-6 py-9 text-center">お電話でのお問い合わせ<br /><a href={telHref(site.phone)} class="inline-block py-1 font-serif text-[2rem] leading-tight tracking-[0.06em]">{site.phone}</a>{site.hours && <span class="block text-xs text-ink-soft">{site.hours}</span>}</p>}
+  {!siteKey && <p class="mt-8 border border-bronze px-6 py-5"><strong>デモ版のフォームです。</strong>操作はお試しいただけますが、入力内容は送信も保存もされません。実際のお問い合わせはお電話でお願いいたします。</p>}
+  <noscript><p class="notice mt-8">フォームの送信にはJavaScriptが必要です。お電話またはメールでお問い合わせください。</p></noscript>
+  <form id="contact-form" action="/api/contact" method="post" class="mt-14 space-y-10" data-sitekey={siteKey} data-thanks="/contact/thanks/" novalidate>
+    <p class="text-sm">「必須」と表示のある項目は、必ずご入力ください。</p>
+    <fieldset>
+      <legend class={label}>ご用件<span class={must}>必須</span></legend>
+      <div class="mt-3 grid gap-px border border-[#93857a] bg-[#93857a] sm:grid-cols-2">
+        {page.types.map((t, i) => (
+          <label class="flex min-h-14 cursor-pointer items-center gap-3 bg-white px-5 has-checked:bg-shell-deep">
+            <input type="radio" name="type" value={t.label} data-key={t.value} checked={i === 0} class="size-5 accent-bronze" />{t.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div><label for="name" class={label}>お名前<span class={must}>必須</span></label><input id="name" name="name" required maxlength="100" autocomplete="name" class={input} /></div>
+    <div><label for="email" class={label}>メールアドレス<span class={must}>必須</span></label><input id="email" name="email" type="email" required maxlength="200" autocomplete="email" class={input} /></div>
+    <div><label for="phone" class={label}>電話番号</label><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel" class={input} /></div>
+    <div>
+      <label for="address" class={label}>ご住所</label>
+      {page.note && <p id="address-note" class="text-xs text-ink-soft">{page.note}</p>}
+      <input id="address" name="address" maxlength="300" autocomplete="street-address" aria-describedby={page.note ? 'address-note' : undefined} class={input} />
+    </div>
+    <div>
+      <label for="school" class={label}>ご希望の校舎</label>
+      <select id="school" name="school" class={input}>
+        <option value="">未定・相談したい</option>
+        {schools.map((s) => <option value={s.name} data-key={s.slug}>{s.name}({s.prefecture})</option>)}
+      </select>
+    </div>
+    <div><label for="message" class={label}>お問い合わせ内容</label><textarea id="message" name="message" rows="7" maxlength="4000" class={input}></textarea></div>
+    <div class="hidden" aria-hidden="true"><label>この欄は空のままにしてください<input name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <label class="flex min-h-11 items-start gap-3 sm:justify-center"><input id="agree" type="checkbox" name="agree" value="yes" required class="mt-1.5 size-5 shrink-0 accent-bronze" /><span><a href="/privacy/" class="link">プライバシーポリシー</a>に同意する<span class={must}>必須</span></span></label>
+    {siteKey && <div id="turnstile" class="min-h-[65px]"></div>}
+    <p id="form-error" role="alert" class="border border-red px-6 py-5 text-red" hidden></p>
+    <p class="text-center"><button type="submit" class="btn btn-primary min-h-16 w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-80">{siteKey ? 'この内容で送信する' : '送信を試す(デモ)'}</button></p>
+  </form>
+</Page>
+<script>
+  import '@/lib/contact-form';
+</script>

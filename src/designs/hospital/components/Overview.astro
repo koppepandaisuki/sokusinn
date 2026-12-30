@@ -1,0 +1,17 @@
+---
+/** 学院概要の表。サイト設定・運営体制・校舎の登録内容から自動で作る */
+import { getSchools, single, telHref } from '@/lib/content';
+const site = await single('site');
+const { people } = await single('people');
+const schools = await getSchools();
+const branches = schools.filter((s) => !s.headquarters);
+const prefectures = new Set(branches.map((s) => s.prefecture)).size;
+---
+<dl class="spec bg-white">
+  <div><dt>名称</dt><dd>{site.orgName}</dd></div>
+  {people.map((p) => <div><dt>{p.role}</dt><dd>{p.name}</dd></div>)}
+  <div><dt>本部所在地</dt><dd>{[site.region, site.locality, site.street].join('')}</dd></div>
+  {site.phone && <div><dt>電話</dt><dd><a href={telHref(site.phone)} class="link tabular-nums">{site.phone}</a>{site.hours && `(${site.hours})`}</dd></div>}
+  <div><dt>校舎</dt><dd>{prefectures}都道府県 {branches.length}校</dd></div>
+  {site.trademark && <div><dt>商標</dt><dd>{site.trademark}</dd></div>}
+</dl>

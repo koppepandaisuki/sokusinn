@@ -1,0 +1,40 @@
+---
+import Page from '../Page.astro';
+import SchoolCard from '../components/SchoolCard.astro';
+import Text from '@/components/Text.astro';
+import { getSchools, groupByRegion, single, telHref } from '@/lib/content';
+import { localBusiness } from '@/lib/schema';
+const page = await single('schoolPage');
+const schools = await getSchools();
+const hq = schools.filter((s) => s.headquarters);
+const groups = groupByRegion(schools.filter((s) => !s.headquarters));
+const { orgName } = await single('site');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} schema={schools.map((s) => localBusiness(s, orgName))} wide>
+  {hq.map((s) => (
+    <section class="bg-shell px-6 py-10 text-center sm:px-10 lg:py-14">
+      <h2 class="text-2xl"><a href={`/school/${s.slug}/`} class="hover:text-bronze">{s.name}</a></h2>
+      <p class="mt-3">{s.prefecture}{s.address}</p>
+      {s.phones[0] && <p><a href={telHref(s.phones[0])} class="inline-block py-1 font-serif text-2xl tracking-wider" aria-label={`${s.name}に電話する ${s.phones[0]}`}>{s.phones[0]}</a></p>}
+      {s.hours && <p class="text-xs text-ink-soft">{s.hours}</p>}
+    </section>
+  ))}
+  <nav aria-label="地域から探す" class="mt-14 border-y border-line">
+    <ul class="flex flex-wrap justify-center gap-x-8 py-3 lg:gap-x-14">{groups.map((g, i) => <li><a href={`#area-${i}`} class="inline-flex min-h-11 items-center font-serif text-base hover:text-bronze">{g.name}</a></li>)}</ul>
+  </nav>
+  {groups.map((g, i) => (
+    <section id={`area-${i}`} class="mt-20 lg:grid lg:grid-cols-[4rem_1fr] lg:gap-14">
+      <h2 class="text-[1.6rem] lg:tate lg:text-[1.9rem]">{g.name}</h2>
+      <ul class="mt-6 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:mt-0 lg:gap-x-9">
+        {g.schools.map((s) => (
+          <li>
+            <SchoolCard school={s} sizes="(min-width: 640px) 320px, 50vw" />
+            {s.phones[0] && <a href={telHref(s.phones[0])} class="mt-1 inline-block py-1 text-sm tabular-nums text-bronze" aria-label={`${s.name}に電話する ${s.phones[0]}`}>{s.phones[0]}</a>}
+            {s.summary && <p class="mt-1 text-xs leading-relaxed">{s.summary}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <Text value={page.note} class="mt-16 text-sm" />
+</Page>

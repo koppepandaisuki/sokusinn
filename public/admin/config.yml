@@ -133,6 +133,25 @@ collections:
               - { name: body, label: 紹介文, widget: text, required: false, hint: 大見出しの下に表示されます。 }
               - *image
               - { name: ctas, label: ボタン, label_singular: ボタン, widget: list, max: 3, collapsed: true, summary: '{{fields.label}}', hint: '最大3つ。ページ下部の案内にも同じボタンが表示されます。', fields: *links }
+          - name: guides
+            label: 目的別の案内
+            widget: object
+            collapsed: true
+            hint: 「総合病院風」「美容クリニック風」のデザインで、最初の画面の下に並ぶ入口です。
+            fields:
+              - { name: heading, label: 見出し, widget: string, required: false, hint: この部分の見出しです。 }
+              - name: items
+                label: 入口の一覧
+                label_singular: 入口
+                widget: list
+                max: 4
+                collapsed: true
+                summary: '{{fields.title}}'
+                hint: 4つにすると、きれいに並びます。
+                fields:
+                  - { name: title, label: 見出し, widget: string, hint: '例: お近くの校舎を探す方' }
+                  - { name: body, label: 説明, widget: string, required: false, hint: 25文字以内がおすすめです。 }
+                  - { name: url, label: リンク先, widget: string, hint: 'サイト内は /course/ のように「/」で始めます。' }
           - name: features
             label: 特長
             widget: object
@@ -163,8 +182,8 @@ collections:
           - { name: courses, label: コース紹介, widget: object, collapsed: true, hint: コースの内容は「コース・料金」から編集します。, fields: *headingBody }
           - { name: schools, label: 校舎, widget: object, collapsed: true, hint: 校舎の内容は「校舎」から編集します。, fields: *headingBody }
           - { name: voices, label: 卒業生の声, widget: object, collapsed: true, hint: 内容は「卒業生の声」から編集します。, fields: *headingBody }
-          - { name: columns, label: 最新コラム, widget: object, collapsed: true, hint: 新しい記事が3件まで自動で表示されます。, fields: *headingBody }
-          - { name: cta, label: ページ下部の案内, widget: object, collapsed: true, hint: 多くのページの一番下に共通で表示されます。, fields: *headingBody }
+          - { name: columns, label: 最新コラム, widget: object, collapsed: true, hint: 新しい記事が自動で表示されます(現在版は3件、ほかのデザインは5件まで)。, fields: *headingBody }
+          - { name: cta, label: ページ下部の案内, widget: object, collapsed: true, hint: 多くのページの一番下に共通で表示されます。見出しは現在版だけで使います。, fields: *headingBody }
           - *seo
       - name: about
         label: 中国足心道とは
@@ -434,6 +453,20 @@ collections:
           - { name: sns, label: SNS, label_singular: SNS, widget: list, required: false, collapsed: true, summary: '{{fields.label}}', hint: ページ下部に表示されます。, fields: [{ name: label, label: 表示する文字, widget: string, hint: '画像を使う場合は、画像の説明として使われます。' }, { name: url, label: リンク先, widget: string, hint: 'https:// から入力します。' }, { name: image, label: バナー画像, widget: image, required: false, hint: 画像があると、文字の代わりに表示されます。 }] }
           - { name: footerNote, label: ページ下部の注意書き, widget: text, required: false, hint: 効果を保証しない旨などを書きます。 }
           - { name: trademark, label: 商標の表記, widget: string, required: false, hint: ページの一番下に表示されます。 }
+      - name: design
+        label: デザイン
+        file: src/content/settings/design.yml
+        fields:
+          - name: active
+            label: 公開するデザイン
+            widget: select
+            default: current
+            options:
+              - { label: 現在版, value: current }
+              - { label: 総合病院風, value: hospital }
+              - { label: 美容クリニック風, value: clinic }
+            hint: 'https://sokusinn.pages.dev/ を開いたときに表示されるデザインです。文章や写真はどのデザインでも共通です。'
+          - { name: switcher, label: 右下に切り替えボタンを表示する, widget: boolean, default: false, required: false, hint: 'オンの間は、すべてのデザイン候補を見比べられます。正式公開の前にオフにすると、選んだデザインだけが公開されます。' }
       - name: navigation
         label: メニュー
         file: src/content/settings/navigation.yml

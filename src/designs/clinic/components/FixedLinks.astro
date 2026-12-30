@@ -1,0 +1,17 @@
+---
+/** パソコンでは画面右端の縦書きの帯、スマホでは画面下のボタン */
+import { single, telHref } from '@/lib/content';
+const site = await single('site');
+const { hero } = await single('home');
+const onContact = Astro.url.pathname.startsWith('/contact/');
+const item = 'flex h-14 items-center justify-center text-sm tracking-[0.08em]';
+---
+{!onContact && (
+  <nav aria-label="お申し込みの近道" class="fixed top-1/2 right-0 z-30 hidden -translate-y-1/2 gap-px lg:grid print:hidden">
+    {hero.ctas.slice(0, 2).map((c, i) => <a href={c.url} class:list={['tate flex w-12 items-center justify-center py-6 text-sm tracking-[0.2em] text-white transition-colors', i === 0 ? 'bg-bronze hover:bg-bronze-deep' : 'bg-ink hover:bg-black']}>{c.label}</a>)}
+  </nav>
+)}
+<nav aria-label="お問い合わせの近道" class="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col bg-white pb-[env(safe-area-inset-bottom)] text-white lg:hidden print:hidden">
+  {site.phone && <a href={telHref(site.phone)} class={`${item} bg-ink`}>お電話</a>}
+  <a href="/contact/" class={`${item} bg-bronze`}>資料請求・無料相談</a>
+</nav>

@@ -1,0 +1,14 @@
+---
+import type { Voice } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+interface Props { voice: Voice }
+const { voice } = Astro.props;
+---
+<figure class="flex flex-col border border-line bg-white">
+  <figcaption class="flex items-center gap-4 border-b border-line bg-beige px-6 py-3.5">
+    {voice.image.src && <Picture src={voice.image.src} alt={voice.image.alt} sizes="48px" class="size-12 rounded-full object-cover" />}
+    <span><span class="font-semibold">{voice.name}</span>{voice.area && <span class="ml-3 text-sm text-ink-soft">{voice.area}</span>}</span>
+  </figcaption>
+  <blockquote class="p-6"><Text value={voice.body} /></blockquote>
+</figure>

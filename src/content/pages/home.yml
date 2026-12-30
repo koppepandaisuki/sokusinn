@@ -8,6 +8,13 @@ hero:
     - { label: 資料を請求する, url: '/contact/?type=brochure' }
     - { label: 無料で相談する, url: '/contact/?type=consultation' }
     - { label: 入学を申し込む, url: '/contact/?type=enrollment' }
+guides:
+  heading: 目的から探す
+  items:
+    - { title: 療術師として活動したい方, body: 理論と実技を30時間で学ぶ「中国足心道コース」, url: /course/sokushindou-course/ }
+    - { title: ご家族に足もみをしたい方, body: 2日間・8時間の「上級実践コース」, url: /course/athome-course/ }
+    - { title: お近くの校舎を探す方, body: 札幌本部と全国の学院の所在地・連絡先, url: /school/ }
+    - { title: 受講について知りたい方, body: 年齢制限、認定証、お支払い方法など, url: /qa/ }
 features:
   heading: 中国足心道療術学院の特長
   items:
