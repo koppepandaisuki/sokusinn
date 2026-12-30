@@ -40,7 +40,7 @@ const trail = [{ label: 'ホーム', url: '/' }, ...parents, { label: title, url
         : <li aria-current="page" class="py-1">{t.label}</li>)}
     </ol>
   </nav>
-  <div class:list={['wrap section', !wide && 'lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16']}>
+  <div class:list={['wrap pt-9 pb-14 lg:pt-14 lg:pb-20', !wide && 'lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-16']}>
     <div class="min-w-0"><slot /></div>
     {!wide && <Aside />}
   </div>

@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>check</title>
-<style>body{margin:8px;background:#999;display:flex;gap:12px}iframe{width:390px;height:844px;border:0;background:#fff;flex:none}</style>
+<style>body{margin:8px;background:#999;display:flex;gap:12px}iframe{width:390px;height:844px;border:0;background:#fff;flex:none}</style><body>
 <script>
 const q=new URLSearchParams(location.search),s=+(q.get('s')||0),w=q.get('w')||390,us=q.getAll('u');
 for(let i=0;i<(+q.get('n')||3);i++){const f=document.createElement('iframe');f.style.width=w+'px';const u=us[i]||us[us.length-1];f.src=u;const off=us.length>1?s:s+i*780;
