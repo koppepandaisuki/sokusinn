@@ -52,7 +52,7 @@ const guidePhoto = (url: string) => {
           {guides.items.map((g) => (
             <li><a href={g.url} class="group block text-center">
               {guidePhoto(g.url) && <span class="mx-auto block aspect-square w-full max-w-52 overflow-hidden rounded-full"><Picture src={guidePhoto(g.url)} alt="" sizes="208px" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" /></span>}
-              <span class="mt-5 block font-serif text-[0.95rem] leading-relaxed tracking-[0.05em] group-hover:text-bronze sm:text-[1.05rem]">{g.title}</span>
+              <span class="mt-5 block font-serif text-[0.95rem] leading-relaxed tracking-[0.05em] text-balance [word-break:auto-phrase] group-hover:text-bronze sm:text-[1.05rem]">{g.title}</span>
               {g.body && <span class="mt-2 block text-xs leading-relaxed text-ink-soft [word-break:auto-phrase]">{g.body}</span>}
             </a></li>
           ))}
