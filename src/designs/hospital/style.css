@@ -52,6 +52,9 @@
   .spec > div { @apply grid border-b border-line sm:grid-cols-[11rem_1fr]; }
   .spec dt { @apply bg-beige px-4 py-2.5 font-semibold sm:px-5 sm:py-4; }
   .spec dd { @apply px-4 py-3.5 sm:px-6 sm:py-4; }
+  .spec-short > div { @apply max-sm:grid-cols-[8rem_1fr]; }
+  .spec-short dt { @apply max-sm:px-3 max-sm:py-3.5 max-sm:text-sm; }
+  .spec-short dd { @apply max-sm:px-3 max-sm:py-3; }
 
   .notice { @apply border border-line bg-beige px-5 py-4; }
 

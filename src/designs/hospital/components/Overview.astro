@@ -7,7 +7,7 @@ const schools = await getSchools();
 const branches = schools.filter((s) => !s.headquarters);
 const prefectures = new Set(branches.map((s) => s.prefecture)).size;
 ---
-<dl class="spec bg-white">
+<dl class="spec spec-short bg-white">
   <div><dt>名称</dt><dd>{site.orgName}</dd></div>
   {people.map((p) => <div><dt>{p.role}</dt><dd>{p.name}</dd></div>)}
   <div><dt>本部所在地</dt><dd>{[site.region, site.locality, site.street].join('')}</dd></div>

@@ -130,7 +130,7 @@ const featurePhoto = courses.find((c) => c.image.src)?.image;
       {faq.length > 0 && (
         <section aria-labelledby="faq-heading">
           <SectionHead id="faq-heading" title={faqPage.title} link={{ label: '一覧を見る', url: '/qa/' }} />
-          <FaqList items={faq} />
+          <FaqList items={faq} flush />
         </section>
       )}
     </div>

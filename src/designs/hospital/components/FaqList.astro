@@ -1,8 +1,9 @@
 ---
 import Text from '@/components/Text.astro';
-interface Props { items: { question: string; answer: string }[] }
+/** flush: 見出しの線のすぐ下に続けて置く */
+interface Props { items: { question: string; answer: string }[]; flush?: boolean }
 ---
-<div class="border-t border-line">
+<div class={Astro.props.flush ? '-mt-8 lg:-mt-10' : 'border-t border-line'}>
   {Astro.props.items.map((i) => (
     <details class="group border-b border-line">
       <summary class="flex min-h-14 cursor-pointer list-none items-start gap-4 px-1 py-4 font-semibold hover:bg-beige sm:px-4 [&::-webkit-details-marker]:hidden">
