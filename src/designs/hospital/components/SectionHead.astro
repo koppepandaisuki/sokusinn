@@ -1,0 +1,11 @@
+---
+interface Props { id: string; title: string; body?: string; link?: { label: string; url: string } }
+const { id, title, body, link } = Astro.props;
+---
+<div class="mb-8 lg:mb-10">
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 border-b border-line pb-3">
+    <h2 id={id} class="text-[1.5rem] sm:text-[1.875rem]">{title}</h2>
+    {link && <a href={link.url} class="arrow more">{link.label}</a>}
+  </div>
+  {body && <p class="mt-4 max-w-[52rem]">{body}</p>}
+</div>

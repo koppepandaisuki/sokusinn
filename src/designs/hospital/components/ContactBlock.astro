@@ -1,0 +1,40 @@
+---
+/** ページ下部の連絡先。電話、フォーム、LINEを同じ高さで並べる */
+import { single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+import PhoneIcon from './PhoneIcon.astro';
+const { cta, hero } = await single('home');
+const { title } = await single('contactPage');
+const site = await single('site');
+---
+<section class="bg-beige" aria-labelledby="contact-heading">
+  <div class="wrap section">
+    <h2 id="contact-heading" class="text-2xl sm:text-[1.75rem]">{title}</h2>
+    {cta.body && <p class="mt-2">{cta.body}</p>}
+    <div class="mt-7 grid gap-px border border-line bg-line lg:grid-cols-[1fr_1.25fr_1fr]">
+      {site.phone && (
+        <div class="bg-white p-6 sm:p-8">
+          <h3 class="font-semibold">お電話</h3>
+          <p class="mt-3"><a href={telHref(site.phone)} class="inline-flex items-center gap-2.5 text-[1.75rem] leading-tight font-semibold text-navy tabular-nums"><PhoneIcon class="size-6" />{site.phone}</a></p>
+          {site.hours && <p class="mt-2 text-sm text-ink-soft">{site.hours}</p>}
+        </div>
+      )}
+      <div class="bg-white p-6 sm:p-8">
+        <h3 class="font-semibold">お問い合わせフォーム</h3>
+        <ul class="mt-3 grid gap-2.5">
+          {hero.ctas.map((c, i) => <li><a href={c.url} class:list={['arrow btn w-full justify-between', i === 0 ? 'btn-primary' : 'btn-outline']}>{c.label}</a></li>)}
+        </ul>
+      </div>
+      {site.sns.length > 0 && (
+        <div class="bg-white p-6 sm:p-8">
+          <h3 class="font-semibold">公式アカウント</h3>
+          <ul class="mt-3 grid gap-3">
+            {site.sns.map((s) => <li>{s.image
+              ? <a href={s.url} rel="noopener" class="block"><Picture src={s.image} alt={s.label} sizes="280px" class="w-full max-w-70" /></a>
+              : <a href={s.url} rel="noopener" class="arrow btn btn-outline w-full justify-between">{s.label}</a>}</li>)}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

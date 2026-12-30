@@ -1,0 +1,71 @@
+/* 総合病院風: 白とベージュに紺。角は小さく、罫線と表で情報を整理する */
+@import 'tailwindcss' source(none);
+@source './';
+@source '../../components/{Picture,Text}.astro';
+
+@theme {
+  --color-beige: #f6f3ec;       /* 区切りの面、表の見出し */
+  --color-beige-deep: #e9e3d6;
+  --color-line: #d8d1c4;        /* 罫線 */
+  --color-ink: #2b2b2b;         /* 本文 */
+  --color-ink-soft: #5e5950;    /* 補足の文字 */
+  --color-navy: #14365f;        /* 見出しの線、主ボタン */
+  --color-navy-deep: #0c2544;
+  --color-navy-pale: #e9eef5;
+  --color-blue: #0b5c9f;        /* ロゴの青。リンク */
+  --color-red: #b3261e;         /* 必須、注意だけに使う */
+
+  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'BIZ UDPGothic', 'Yu Gothic Medium', Meiryo, sans-serif;
+}
+
+:root { --switcher-space: #fff; --switcher-bottom: 4.25rem; }
+@media (width >= 64rem) { :root { --switcher-bottom: 1rem; } }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { @apply bg-white pb-14 font-sans text-ink antialiased lg:pb-0; line-height: 1.85; overflow-wrap: anywhere; line-break: strict; }
+  h1, h2, h3 { @apply font-semibold; line-height: 1.5; letter-spacing: 0.03em; word-break: auto-phrase; text-wrap: pretty; }
+  img { height: auto; }
+  :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 2px; box-shadow: 0 0 0 2px #fff; border-radius: 2px; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[74rem] px-5 sm:px-8; }
+  .section { @apply py-14 lg:py-20; }
+
+  .btn { @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-[3px] border px-6 py-2.5 text-center leading-snug font-semibold no-underline transition-colors; }
+  .btn-primary { @apply border-navy bg-navy text-white hover:bg-navy-deep; }
+  .btn-outline { @apply border-navy bg-white text-navy hover:bg-navy-pale; }
+
+  /* 右向きの矢印。リンクの行き先があることを示す */
+  .arrow::after { content: ''; @apply inline-block size-[0.45em] shrink-0 border-t-[1.5px] border-r-[1.5px] border-current; transform: rotate(45deg); }
+  .more { @apply inline-flex min-h-11 items-center gap-2.5 font-semibold text-blue hover:underline hover:underline-offset-4; }
+  .link { @apply text-blue underline decoration-1 underline-offset-4 hover:decoration-2; }
+
+  /* 下層ページの見出し */
+  .h2 { @apply border-b-2 border-navy pb-2.5 text-[1.35rem] sm:text-2xl; }
+  .h3 { @apply text-lg text-navy sm:text-xl; }
+
+  /* 項目名と内容の表。スマホでは項目名の下に内容が来る */
+  .spec { @apply border-t border-line; }
+  .spec > div { @apply grid border-b border-line sm:grid-cols-[11rem_1fr]; }
+  .spec dt { @apply bg-beige px-4 py-2.5 font-semibold sm:px-5 sm:py-4; }
+  .spec dd { @apply px-4 py-3.5 sm:px-6 sm:py-4; }
+  .spec-short > div { @apply max-sm:grid-cols-[8rem_1fr]; }
+  .spec-short dt { @apply max-sm:px-3 max-sm:py-3.5 max-sm:text-sm; }
+  .spec-short dd { @apply max-sm:px-3 max-sm:py-3; }
+
+  .notice { @apply border border-line bg-beige px-5 py-4; }
+
+  .prose { @apply space-y-6; }
+  .prose h2 { @apply mt-12 border-b-2 border-navy pb-2.5 text-[1.35rem] sm:text-2xl; }
+  .prose h3 { @apply mt-9 text-lg text-navy sm:text-xl; }
+  .prose ul { @apply list-disc space-y-1 pl-6; }
+  .prose ol { @apply list-decimal space-y-1 pl-6; }
+  .prose a { @apply text-blue underline underline-offset-4 hover:decoration-2; }
+  .prose blockquote { @apply bg-beige px-6 py-4; }
+  .prose table { @apply block w-full overflow-x-auto; }
+  .prose th, .prose td { @apply border border-line px-3 py-2 text-left; }
+  .prose th { @apply bg-beige; }
+}

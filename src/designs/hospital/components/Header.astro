@@ -1,0 +1,75 @@
+---
+import { single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+import PhoneIcon from './PhoneIcon.astro';
+const site = await single('site');
+const nav = await single('navigation');
+const path = Astro.url.pathname;
+const current = (url: string) => (path.startsWith(url) && url !== '/' ? 'page' : undefined);
+// 上部のメニューに入っていないページ(創始者・運営体制など)は、小さいリンクとして補う
+const extra = nav.footer.filter((n) => !nav.header.some((h) => h.url === n.url) && !/^\/(contact|privacy|legal)\//.test(n.url));
+---
+<header class="sticky top-0 z-40 border-b border-line bg-white lg:-top-22">
+  <div class="wrap flex h-16 items-center justify-between gap-3 lg:h-22 lg:gap-8">
+    <a href="/" class="flex min-h-11 min-w-0 items-center text-lg font-semibold">
+      {site.logo.src
+        ? <Picture src={site.logo.src} alt={site.logo.alt || site.name} sizes="352px" priority class="w-full max-w-60 lg:max-w-88" />
+        : site.name}
+    </a>
+    <div class="hidden items-center gap-7 lg:flex">
+      {extra.length > 0 && (
+        <ul class="hidden gap-6 text-sm xl:flex">{extra.map((n) => <li><a href={n.url} aria-current={current(n.url)} class="inline-block py-2 hover:text-blue hover:underline hover:underline-offset-4">{n.label}</a></li>)}</ul>
+      )}
+      {site.phone && (
+        <p class="border-l border-line pl-7 leading-tight">
+          <a href={telHref(site.phone)} class="flex items-center gap-2 text-[1.5rem] font-semibold tracking-wide text-navy tabular-nums"><PhoneIcon class="size-5" />{site.phone}</a>
+          {site.hours && <span class="mt-1 block text-xs text-ink-soft">受付 {site.hours}</span>}
+        </p>
+      )}
+      <a href="/contact/" class="btn btn-primary px-5 text-[0.95rem]">お問い合わせ・資料請求</a>
+    </div>
+    <div class="flex shrink-0 items-center lg:hidden">
+      {site.phone && <a href={telHref(site.phone)} aria-label={`電話をかける ${site.phone}`} class="grid size-12 place-items-center text-navy"><PhoneIcon class="size-6" /></a>}
+      <details class="group" id="mobile-menu">
+        <summary class="grid size-12 cursor-pointer list-none place-content-center gap-1 rounded-[3px] bg-navy text-center text-white [&::-webkit-details-marker]:hidden">
+          <span class="relative mx-auto block h-4 w-5.5" aria-hidden="true">
+            <i class="absolute inset-x-0 top-[2px] h-[2px] bg-current transition group-open:top-[7px] group-open:rotate-45"></i>
+            <i class="absolute inset-x-0 top-[7px] h-[2px] bg-current group-open:opacity-0"></i>
+            <i class="absolute inset-x-0 top-[12px] h-[2px] bg-current transition group-open:top-[7px] group-open:-rotate-45"></i>
+          </span>
+          <span class="text-[0.625rem] leading-none font-semibold"><span class="group-open:hidden">メニュー</span><span class="hidden group-open:inline">閉じる</span></span>
+        </summary>
+        <nav aria-label="メニュー" class="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white pb-40">
+          <ul class="border-b border-line">
+            {[...nav.header, ...extra].map((n) => (
+              <li class="border-t border-line first:border-t-0"><a href={n.url} aria-current={current(n.url)} class="arrow flex min-h-14 items-center justify-between px-5 font-semibold aria-[current=page]:bg-beige">{n.label}</a></li>
+            ))}
+          </ul>
+          <div class="grid gap-3 px-5 pt-6">
+            <a href="/contact/" class="btn btn-primary">お問い合わせ・資料請求</a>
+            {site.phone && <a href={telHref(site.phone)} class="btn btn-outline flex-col gap-0.5"><span class="flex items-center gap-2 text-xl tabular-nums"><PhoneIcon class="size-5" />{site.phone}</span>{site.hours && <span class="text-xs font-normal text-ink-soft">受付 {site.hours}</span>}</a>}
+          </div>
+        </nav>
+      </details>
+    </div>
+  </div>
+  <nav aria-label="メインメニュー" class="hidden border-t border-line lg:block">
+    <ul class="wrap flex">
+      {nav.header.map((n) => (
+        <li class="flex-1 border-l border-line last:border-r"><a href={n.url} aria-current={current(n.url)} class="flex h-14 items-center justify-center border-b-[3px] border-transparent px-2 pt-[3px] text-[0.975rem] font-semibold hover:bg-beige aria-[current=page]:border-navy aria-[current=page]:text-navy">{n.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+</header>
+<script>
+  const menu = document.getElementById('mobile-menu') as HTMLDetailsElement | null;
+  menu?.addEventListener('toggle', () => { document.documentElement.style.overflow = menu.open ? 'hidden' : ''; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+  // メニューを開いたまま画面を広げたときに、スクロールできなくなるのを防ぐ
+  matchMedia('(width >= 64rem)').addEventListener('change', () => { if (menu) menu.open = false; });
+</script>

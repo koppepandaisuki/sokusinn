@@ -1,0 +1,12 @@
+---
+/** スマホの画面下に固定する3つの入口 */
+import { single, telHref } from '@/lib/content';
+import PhoneIcon from './PhoneIcon.astro';
+const site = await single('site');
+const item = 'flex h-14 items-center justify-center gap-1.5 px-1 text-center text-[0.8125rem] leading-tight font-semibold';
+---
+<nav aria-label="お問い合わせの近道" class="fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
+  {site.phone && <a href={telHref(site.phone)} class={`${item} text-navy`}><PhoneIcon class="size-4.5" />電話する</a>}
+  <a href="/school/" class={`${item} border-l border-line text-navy`}>校舎を探す</a>
+  <a href="/contact/" class={`${item} bg-navy text-white`}>資料請求・相談</a>
+</nav>

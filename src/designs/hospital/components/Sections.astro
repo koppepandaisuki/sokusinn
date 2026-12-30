@@ -1,0 +1,14 @@
+---
+import Picture from '@/components/Picture.astro';
+import Text from '@/components/Text.astro';
+interface Props { sections: { heading: string; body: string; image: { src: string; alt: string } }[] }
+---
+{Astro.props.sections.map((s) => (
+  <section>
+    <h2 class="h2">{s.heading}</h2>
+    <div class:list={['mt-6', s.image.src && 'grid gap-6 sm:grid-cols-[1fr_auto] sm:gap-10']}>
+      <Text value={s.body} />
+      {s.image.src && <Picture src={s.image.src} alt={s.image.alt} sizes="(min-width: 640px) 260px, 100vw" natural class="border border-line sm:w-64" />}
+    </div>
+  </section>
+))}

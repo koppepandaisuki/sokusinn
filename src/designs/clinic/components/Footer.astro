@@ -1,0 +1,29 @@
+---
+import { single, telHref } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+const site = await single('site');
+const nav = await single('navigation');
+const address = [site.region, site.locality, site.street].join('');
+---
+<footer class="bg-shell">
+  <div class="wrap py-16 text-center lg:py-24">
+    {site.logo.src
+      ? <Picture src={site.logo.src} alt={site.logo.alt || site.name} sizes="320px" class="mx-auto w-72 sm:w-80" />
+      : <p class="font-serif text-xl">{site.name}</p>}
+    <address class="mt-7 text-sm not-italic">
+      <p>{site.postalCode && `〒${site.postalCode} `}{address}</p>
+      {site.phone && <p><a href={telHref(site.phone)} class="inline-block py-1 font-serif text-xl tracking-wider">{site.phone}</a></p>}
+      {site.hours && <p>{site.hours}</p>}
+      {site.email && <p><a href={`mailto:${site.email}`} class="link inline-block py-1">{site.email}</a></p>}
+    </address>
+    <nav aria-label="フッターメニュー" class="mt-12 border-y border-line py-7">
+      <ul class="grid grid-cols-2 gap-x-6 text-left text-[0.8125rem] sm:flex sm:flex-wrap sm:justify-center sm:gap-x-9">
+        {nav.footer.map((n) => <li><a href={n.url} class="inline-block py-2 hover:text-bronze hover:underline hover:underline-offset-[6px]">{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="mx-auto mt-9 max-w-3xl text-xs leading-loose text-ink-soft">
+      {site.footerNote && <p>{site.footerNote}</p>}
+      <p class="mt-3">{site.trademark && <span class="mr-5">{site.trademark}</span>}<small class="text-xs">© {site.name}</small></p>
+    </div>
+  </div>
+</footer>

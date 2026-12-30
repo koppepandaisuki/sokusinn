@@ -13,3 +13,6 @@
 /admin/*
   X-Robots-Tag: noindex
   Cache-Control: no-cache
+
+/design/*
+  X-Robots-Tag: noindex

@@ -1,0 +1,65 @@
+/* 美容クリニック風: 写真と余白が主役。細い明朝体、縦書き、グレージュとブロンズ */
+@import 'tailwindcss' source(none);
+@source './';
+@source '../../components/{Picture,Text}.astro';
+
+@theme {
+  --color-shell: #f7f2ed;       /* 淡いグレージュの面 */
+  --color-shell-deep: #ece3da;
+  --color-line: #ddd2c7;
+  --color-ink: #3a322d;         /* 本文: 焦げ茶に近い墨 */
+  --color-ink-soft: #6b5f57;    /* 補足の文字 */
+  --color-bronze: #85604a;      /* ボタン、リンク */
+  --color-bronze-deep: #67493a;
+  --color-red: #a8322a;         /* 必須、注意だけに使う */
+
+  --font-sans: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'BIZ UDPGothic', 'Yu Gothic Medium', Meiryo, sans-serif;
+  --font-serif: 'Hiragino Mincho ProN', 'Yu Mincho Medium', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'BIZ UDPMincho', serif;
+}
+
+:root { --switcher-space: var(--color-shell); --switcher-bottom: 4.25rem; }
+@media (width >= 64rem) { :root { --switcher-bottom: 1rem; } }
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { @apply bg-white pb-14 font-sans text-[0.9375rem] text-ink antialiased lg:pb-0; line-height: 2.05; letter-spacing: 0.03em; overflow-wrap: anywhere; line-break: strict; }
+  h1, h2, h3 { @apply font-serif font-normal; line-height: 1.65; letter-spacing: 0.1em; word-break: auto-phrase; text-wrap: balance; }
+  img { height: auto; }
+  :focus-visible { outline: 2px solid var(--color-bronze-deep); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[76rem] px-6 sm:px-10; }
+  .wrap-text { @apply mx-auto w-full max-w-[52rem] px-6 sm:px-10; }
+  .section { @apply py-20 lg:py-32; }
+  .title { @apply text-[1.6rem] sm:text-[2.1rem]; }
+  .tate { writing-mode: vertical-rl; text-orientation: mixed; }
+
+  .btn { @apply inline-flex min-h-14 items-center justify-center gap-4 border px-8 py-3 text-center leading-snug tracking-[0.1em] no-underline transition-colors duration-300; }
+  .btn-primary { @apply border-bronze bg-bronze text-white hover:border-bronze-deep hover:bg-bronze-deep; }
+  .btn-outline { @apply border-bronze bg-white text-bronze hover:bg-bronze hover:text-white; }
+
+  /* 細い線の矢印。触れると少し伸びる */
+  .line-arrow::after { content: ''; @apply inline-block h-px w-8 shrink-0 bg-current transition-[width] duration-300; }
+  .line-arrow:hover::after { @apply w-12; }
+  .more { @apply inline-flex min-h-11 items-center gap-4 tracking-[0.1em] text-bronze; }
+  .link { @apply text-bronze underline decoration-1 underline-offset-[6px] hover:text-bronze-deep hover:decoration-2; }
+
+  .h2 { @apply border-b border-line pb-4 text-[1.35rem] sm:text-[1.65rem]; }
+  .spec { @apply border-t border-line; }
+  .spec > div { @apply grid gap-x-8 border-b border-line py-5 sm:grid-cols-[10rem_1fr]; }
+  .spec dt { @apply text-bronze; }
+  .notice { @apply bg-shell px-6 py-5; }
+
+  .prose { @apply space-y-8; }
+  .prose h2 { @apply mt-16 border-b border-line pb-4 text-[1.35rem] sm:text-[1.65rem]; }
+  .prose h3 { @apply mt-12 text-lg sm:text-xl; }
+  .prose ul { @apply list-disc space-y-1 pl-6; }
+  .prose ol { @apply list-decimal space-y-1 pl-6; }
+  .prose a { @apply text-bronze underline underline-offset-[6px]; }
+  .prose blockquote { @apply bg-shell px-7 py-5; }
+  .prose table { @apply block w-full overflow-x-auto; }
+  .prose th, .prose td { @apply border border-line px-3 py-2 text-left; }
+  .prose th { @apply bg-shell font-normal; }
+}

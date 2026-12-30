@@ -21,6 +21,24 @@ export async function getColumns() {
   return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
+const REGIONS: [string, string[]][] = [
+  ['北海道', ['北海道']],
+  ['東北', ['青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県']],
+  ['関東', ['茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県']],
+  ['中部', ['新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県']],
+  ['近畿', ['三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県']],
+  ['中国・四国', ['鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県']],
+  ['九州・沖縄', ['福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県']],
+];
+/** 校舎を地方ごとにまとめる。該当のない地方は省き、都道府県名が一覧にないものは「その他」に入れる */
+export function groupByRegion(schools: School[]) {
+  const known = new Set(REGIONS.flatMap(([, p]) => p));
+  return [
+    ...REGIONS.map(([name, p]) => ({ name, schools: schools.filter((s) => p.includes(s.prefecture)) })),
+    { name: 'その他', schools: schools.filter((s) => !known.has(s.prefecture)) },
+  ].filter((r) => r.schools.length > 0);
+}
+
 export type Course = Awaited<ReturnType<typeof getCourses>>[number];
 export type School = Awaited<ReturnType<typeof getSchools>>[number];
 export type Voice = Awaited<ReturnType<typeof getVoices>>[number];
@@ -28,6 +46,9 @@ export type Column = Awaited<ReturnType<typeof getColumns>>[number];
 
 export const formatDate = (d: Date) =>
   new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tokyo' }).format(d);
+
+/** 2026.12.23 の形。一覧や表など、短く見せたい場所で使う */
+export const formatDateShort = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '.');
 
 /** 空行で段落に分ける。1つの改行はそのまま改行として表示する */
 export const paragraphs = (value: string) => value.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);

@@ -1,0 +1,25 @@
+---
+import type { Course } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+interface Props { course: Course; level?: 'h2' | 'h3' }
+const { course, level: Heading = 'h3' } = Astro.props;
+---
+<article class="grid border border-line bg-white lg:grid-cols-[21rem_1fr]">
+  {course.image.src && <Picture src={course.image.src} alt={course.image.alt} sizes="(min-width: 1024px) 336px, 100vw" class="aspect-[16/9] h-full w-full object-cover lg:aspect-auto" />}
+  <div class="p-6 sm:p-8">
+    <Heading class="text-xl text-navy sm:text-[1.4rem]">{course.name}</Heading>
+    {course.summary && <p class="mt-2">{course.summary}</p>}
+    <dl class="mt-5 grid border-t border-line sm:grid-cols-2 sm:gap-x-8">
+      {course.price && (
+        <div class="grid grid-cols-[6rem_1fr] border-b border-line py-3">
+          <dt class="text-sm leading-7 text-ink-soft">受講料</dt>
+          <dd class="font-semibold">{course.price}{course.extraFees.map((f) => <span class="block text-sm font-normal text-ink-soft">別途 {f.label} {f.price}</span>)}</dd>
+        </div>
+      )}
+      {course.duration && <div class="grid grid-cols-[6rem_1fr] border-b border-line py-3"><dt class="text-sm leading-7 text-ink-soft">受講時間</dt><dd>{course.duration}</dd></div>}
+      {course.format && <div class="grid grid-cols-[6rem_1fr] border-b border-line py-3"><dt class="text-sm leading-7 text-ink-soft">日程</dt><dd>{course.format}</dd></div>}
+      {course.target && <div class="grid grid-cols-[6rem_1fr] border-b border-line py-3"><dt class="text-sm leading-7 text-ink-soft">対象</dt><dd>{course.target}</dd></div>}
+    </dl>
+    <a href={`/course/${course.slug}/`} class="arrow btn btn-outline mt-6 w-full justify-between sm:w-72" aria-label={`${course.name}の詳細`}>コースの詳細</a>
+  </div>
+</article>

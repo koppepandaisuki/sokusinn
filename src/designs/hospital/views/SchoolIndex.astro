@@ -1,0 +1,39 @@
+---
+import Page from '../Page.astro';
+import SchoolPhoto from '../components/SchoolPhoto.astro';
+import Text from '@/components/Text.astro';
+import { getSchools, groupByRegion, single, telHref } from '@/lib/content';
+import { localBusiness } from '@/lib/schema';
+const page = await single('schoolPage');
+const schools = await getSchools();
+const hq = schools.filter((s) => s.headquarters);
+const groups = [...(hq.length ? [{ name: '本部', schools: hq }] : []), ...groupByRegion(schools.filter((s) => !s.headquarters))];
+const { orgName } = await single('site');
+---
+<Page title={page.title} lead={page.lead} seo={page.seo} schema={schools.map((s) => localBusiness(s, orgName))} wide>
+  <nav aria-label="地域から探す" class="notice sm:flex sm:items-center sm:gap-6">
+    <p class="mb-2 font-semibold sm:mb-0">地域から探す</p>
+    <ul class="flex flex-wrap gap-2">
+      {groups.map((g, i) => <li><a href={`#area-${i}`} class="inline-flex min-h-11 items-center rounded-[3px] border border-line bg-white px-4 text-[0.95rem] text-navy hover:border-navy">{g.name}</a></li>)}
+    </ul>
+  </nav>
+  {groups.map((g, i) => (
+    <section id={`area-${i}`} class="mt-14">
+      <h2 class="h2">{g.name}{g.schools.length > 1 && <span class="ml-3 text-sm font-normal text-ink-soft">{g.schools.length}校</span>}</h2>
+      <ul class="lg:grid lg:grid-cols-2 lg:gap-x-10">
+        {g.schools.map((s) => (
+          <li class="grid grid-cols-[6.5rem_1fr] gap-x-5 border-b border-line py-6 sm:grid-cols-[10rem_1fr]">
+            <SchoolPhoto school={s} sizes="160px" class="aspect-[4/3] w-full" />
+            <div class="min-w-0">
+              <h3 class="text-lg leading-snug"><a href={`/school/${s.slug}/`} class="link">{s.name}</a></h3>
+              <p class="mt-1.5 text-sm">{s.prefecture}{s.address}</p>
+              {s.phones[0] && <p class="text-sm">電話 <a href={telHref(s.phones[0])} class="inline-block py-1 font-semibold text-navy tabular-nums" aria-label={`${s.name}に電話する ${s.phones[0]}`}>{s.phones[0]}</a></p>}
+              {s.summary && <p class="mt-1 text-sm leading-relaxed text-ink-soft">{s.summary}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <Text value={page.note} class="mt-10" />
+</Page>

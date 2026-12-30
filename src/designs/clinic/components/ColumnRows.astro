@@ -1,0 +1,22 @@
+---
+import { formatDateShort, single, type Column } from '@/lib/content';
+import Picture from '@/components/Picture.astro';
+interface Props { posts: Column[]; level?: 'h2' | 'h3' }
+const { posts, level: Heading = 'h2' } = Astro.props;
+const { categories } = await single('taxonomy');
+const { icon } = await single('site');
+const categoryName = (slug: string) => categories.find((c) => c.slug === slug)?.name;
+---
+<ul class="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+  {posts.map(({ data }) => (
+    <li class="group relative">
+      <div class="aspect-[3/2] overflow-hidden bg-shell">
+        {data.thumbnail.src
+          ? <Picture src={data.thumbnail.src} alt="" sizes="(min-width: 1024px) 370px, (min-width: 640px) 50vw, 100vw" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none" />
+          : icon && <span class="grid h-full place-items-center"><Picture src={icon} alt="" sizes="64px" class="size-16 rounded-full opacity-60" /></span>}
+      </div>
+      <p class="mt-4 text-xs text-ink-soft"><time datetime={data.date.toISOString().slice(0, 10)} class="tabular-nums">{formatDateShort(data.date)}</time>{categoryName(data.category) && <span class="ml-4 text-bronze">{categoryName(data.category)}</span>}</p>
+      <Heading class="mt-1.5 text-[1.05rem] leading-relaxed tracking-[0.05em]"><a href={`/column/${data.slug}/`} class="after:absolute after:inset-0 group-hover:text-bronze">{data.title}</a></Heading>
+    </li>
+  ))}
+</ul>
