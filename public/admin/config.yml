@@ -182,8 +182,8 @@ collections:
           - { name: courses, label: コース紹介, widget: object, collapsed: true, hint: コースの内容は「コース・料金」から編集します。, fields: *headingBody }
           - { name: schools, label: 校舎, widget: object, collapsed: true, hint: 校舎の内容は「校舎」から編集します。, fields: *headingBody }
           - { name: voices, label: 卒業生の声, widget: object, collapsed: true, hint: 内容は「卒業生の声」から編集します。, fields: *headingBody }
-          - { name: columns, label: 最新コラム, widget: object, collapsed: true, hint: 新しい記事が自動で表示されます(現在版は3件、ほかのデザインは5件まで)。, fields: *headingBody }
-          - { name: cta, label: ページ下部の案内, widget: object, collapsed: true, hint: 多くのページの一番下に共通で表示されます。見出しは現在版だけで使います。, fields: *headingBody }
+          - { name: columns, label: 最新コラム, widget: object, collapsed: true, hint: 新しい記事が自動で表示されます(件数はデザインによって変わります)。, fields: *headingBody }
+          - { name: cta, label: ページ下部の案内, widget: object, collapsed: true, hint: 多くのページの一番下に共通で表示されます。今のデザインでは、見出しは表示されません。, fields: *headingBody }
           - *seo
       - name: about
         label: 中国足心道とは
@@ -471,9 +471,8 @@ collections:
           - name: active
             label: 公開するデザイン
             widget: select
-            default: current
+            default: university
             options:
-              - { label: 現在版, value: current }
               - { label: 総合病院風, value: hospital }
               - { label: 美容クリニック風, value: clinic }
               - { label: 大学・専門学校風, value: university }
