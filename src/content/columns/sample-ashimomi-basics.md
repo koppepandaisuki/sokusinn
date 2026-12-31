@@ -1,7 +1,7 @@
 ---
 title: 【ダミー】足もみを学ぶ前に知っておきたいこと
 slug: sample-ashimomi-basics
-status: published
+status: draft
 date: 2026-12-15
 updated: ''
 category: learning

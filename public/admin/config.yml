@@ -75,6 +75,7 @@ x-fields:
       - { name: heading, label: 見出し, widget: string, hint: この部分の見出しです。 }
       - { name: body, label: 文章, widget: text, required: false, hint: 空行を入れると段落が分かれます。 }
       - *image
+      - *published
   - &links
     - { name: label, label: 表示する文字, widget: string, hint: '例: コース・料金' }
     - { name: url, label: リンク先, widget: string, hint: 'サイト内は /course/ のように「/」で始めます。外部サイトは https:// から入力します。' }
@@ -317,10 +318,11 @@ collections:
             widget: list
             collapsed: true
             summary: '{{fields.label}}: {{fields.body}}'
-            hint: 「ダミー」と書かれた項目は、公開前に正しい内容へ直してください。
+            hint: 「ダミー」と書かれた項目は、正しい内容へ直してから「サイトに表示する」をオンにしてください。
             fields:
               - { name: label, label: 項目名, widget: string, hint: '例: 販売事業者' }
               - { name: body, label: 内容, widget: text, required: false, hint: 改行はそのまま表示されます。 }
+              - *published
           - *seo
 
   - name: lists
@@ -483,7 +485,7 @@ collections:
         label: メニュー
         file: src/content/settings/navigation.yml
         fields:
-          - { name: header, label: 上部のメニュー, label_singular: メニュー, widget: list, max: 7, collapsed: true, summary: '{{fields.label}}', hint: '6つまでがおすすめです。お問い合わせボタンは自動で付きます。', fields: *links }
+          - { name: header, label: 上部のメニュー, label_singular: メニュー, widget: list, max: 7, collapsed: true, summary: '{{fields.label}}', hint: '6つまでがおすすめです。お問い合わせボタンは自動で付きます。コラムと卒業生の声は、公開中のものがあるときだけ表示されます。', fields: *links }
           - { name: footer, label: 下部のメニュー, label_singular: メニュー, widget: list, collapsed: true, summary: '{{fields.label}}', hint: プライバシーポリシーと特定商取引法の表記は残してください。, fields: *links }
       - name: banner
         label: お知らせバナー

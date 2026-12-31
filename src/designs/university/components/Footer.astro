@@ -1,9 +1,9 @@
 ---
 /** 学校案内のように、校舎まで含めた全ページの一覧を載せる */
-import { getSchools, groupByRegion, single, telHref } from '@/lib/content';
+import { getNavigation, getSchools, groupByRegion, single, telHref } from '@/lib/content';
 import Picture from '@/components/Picture.astro';
 const site = await single('site');
-const nav = await single('navigation');
+const nav = await getNavigation();
 const regions = groupByRegion(await getSchools());
 const isLegal = (url: string) => /^\/(privacy|legal)\//.test(url);
 ---

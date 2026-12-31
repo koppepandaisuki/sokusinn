@@ -1,7 +1,7 @@
 ---
 title: 【ダミー】学院からのお知らせを掲載します
 slug: sample-welcome
-status: published
+status: draft
 date: 2026-12-01
 updated: ''
 category: news

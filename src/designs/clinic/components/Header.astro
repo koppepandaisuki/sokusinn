@@ -1,8 +1,8 @@
 ---
-import { single, telHref } from '@/lib/content';
+import { getNavigation, single, telHref } from '@/lib/content';
 import Picture from '@/components/Picture.astro';
 const site = await single('site');
-const nav = await single('navigation');
+const nav = await getNavigation();
 const path = Astro.url.pathname;
 const current = (url: string) => (path.startsWith(url) && url !== '/' ? 'page' : undefined);
 const menu = nav.footer.filter((n) => !/^\/(privacy|legal)\//.test(n.url));

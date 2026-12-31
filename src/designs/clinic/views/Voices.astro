@@ -8,5 +8,5 @@ const voices = await getVoices();
 ---
 <Page title={page.title} lead={page.lead} seo={page.seo}>
   {voices.length ? <div class="grid gap-16">{voices.map((v) => <VoiceQuote voice={v} />)}</div> : <p class="text-center">{page.empty}</p>}
-  <Text value={page.note} class="mt-14 text-sm text-ink-soft" />
+  {voices.length > 0 && <Text value={page.note} class="mt-14 text-sm text-ink-soft" />}
 </Page>

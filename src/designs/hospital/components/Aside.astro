@@ -1,8 +1,8 @@
 ---
 /** 下層ページの右側(スマホでは本文の下)に出す案内 */
-import { single, telHref } from '@/lib/content';
+import { getNavigation, single, telHref } from '@/lib/content';
 const site = await single('site');
-const nav = await single('navigation');
+const nav = await getNavigation();
 const path = Astro.url.pathname;
 const items = nav.footer.filter((n) => !/^\/contact\//.test(n.url));
 ---

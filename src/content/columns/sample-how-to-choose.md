@@ -1,7 +1,7 @@
 ---
 title: 【ダミー】学び方の選び方
 slug: sample-how-to-choose
-status: published
+status: draft
 date: 2026-12-08
 updated: ''
 category: learning
