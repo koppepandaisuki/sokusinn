@@ -9,7 +9,7 @@ import SchoolTile from '../components/SchoolTile.astro';
 import VoiceItem from '../components/VoiceItem.astro';
 import Picture from '@/components/Picture.astro';
 import Text from '@/components/Text.astro';
-import { getColumns, getCourses, getFaq, getSchools, getVoices, single } from '@/lib/content';
+import { getColumns, getCourses, getFaq, getNavigation, getSchools, getVoices, single } from '@/lib/content';
 
 const home = await single('home');
 const { hero, guides, features, results } = home;
@@ -20,7 +20,7 @@ const voices = (await getVoices()).filter((v) => v.featured).slice(0, 3);
 const faq = (await getFaq()).slice(0, 5);
 const faqPage = await single('faqPage');
 const voicePage = await single('voicePage');
-const nav = await single('navigation');
+const nav = await getNavigation();
 const { categories } = await single('taxonomy');
 const posts = await getColumns();
 // 記事はカテゴリごとに分けて並べる
@@ -139,7 +139,7 @@ const about = nav.footer.filter((n) => /^\/(history|outline|school|voice-of-stud
   </section>
 
   {(voices.length > 0 || faq.length > 0) && (
-    <div class="wrap section grid gap-12 lg:grid-cols-2">
+    <div class:list={['wrap section grid gap-12', voices.length > 0 && faq.length > 0 && 'lg:grid-cols-2']}>
       {voices.length > 0 && (
         <section aria-labelledby="voices-heading">
           <h2 id="voices-heading" class="band">{home.voices.heading}</h2>

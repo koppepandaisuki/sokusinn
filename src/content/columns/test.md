@@ -1,7 +1,7 @@
 ---
 title: test
 slug: test
-status: published
+status: draft
 date: 2026-12-23
 updated: ""
 category: news

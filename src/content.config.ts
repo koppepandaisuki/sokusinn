@@ -28,7 +28,9 @@ const seo = z
   .object({ title: text, description: text, image: text })
   .nullish()
   .transform((v) => v ?? { title: '', description: '', image: '' });
-const section = z.object({ heading: required('見出し'), body: text, image });
+const section = z.object({ heading: required('見出し'), body: text, image, published: flag(true) });
+/** 「サイトに表示する」がオフの項目を除く */
+const shown = <T extends { published: boolean }>(items: T[]) => items.filter((i) => i.published);
 
 const file = <T extends z.ZodType>(folder: string, name: string, schema: T) =>
   defineCollection({ loader: glob({ base: `./src/content/${folder}`, pattern: `${name}.yml` }), schema });
@@ -66,7 +68,7 @@ export const collections = {
     cta: z.object({ heading: required('見出し'), body: text }),
     seo,
   })),
-  about: page('about', { sections: list(section), principles: z.object({ heading: required('見出し'), body: text, items: list(z.object({ title: required('名称'), body: text })) }) }),
+  about: page('about', { sections: list(section).transform(shown), principles: z.object({ heading: required('見出し'), body: text, items: list(z.object({ title: required('名称'), body: text })) }) }),
   people: page('people', { people: list(z.object({ role: required('役職'), name: required('氏名'), kana: text, years: text, image, bio: text })) }),
   coursePage: page('courses', { note: text, flow: list(z.object({ title: required('手順の名前'), body: text })) }),
   schoolPage: page('schools', { note: text }),
@@ -74,8 +76,8 @@ export const collections = {
   faqPage: page('faq', {}),
   columnPage: page('columns', {}),
   contactPage: page('contact', { types: list(z.object({ value: slug, label: required('用件名') })), note: text, thanksHeading: required('完了画面の見出し'), thanksBody: text }),
-  privacy: page('privacy', { sections: list(section), updated: text }),
-  legal: page('legal', { rows: list(z.object({ label: required('項目名'), body: text })) }),
+  privacy: page('privacy', { sections: list(section).transform(shown), updated: text }),
+  legal: page('legal', { rows: list(z.object({ label: required('項目名'), body: text, published: flag(true) })).transform(shown) }),
 
   /* 並び替えできる一覧 */
   courses: file('lists', 'courses', z.object({

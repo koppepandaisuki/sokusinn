@@ -1,9 +1,9 @@
 ---
-import { single, telHref } from '@/lib/content';
+import { getNavigation, single, telHref } from '@/lib/content';
 import Picture from '@/components/Picture.astro';
 import PhoneIcon from './PhoneIcon.astro';
 const site = await single('site');
-const nav = await single('navigation');
+const nav = await getNavigation();
 const path = Astro.url.pathname;
 const current = (url: string) => (path.startsWith(url) && url !== '/' ? 'page' : undefined);
 // 上部のメニューに入っていないページ(創始者・運営体制など)は、小さいリンクとして補う

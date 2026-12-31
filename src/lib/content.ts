@@ -13,6 +13,17 @@ export const getFaq = async () => (await single('faq')).items.filter((i) => i.pu
 /** 掲載許可の確認が済んでいない声は、公開にしても表示しない */
 export const getVoices = async () => (await single('voices')).items.filter((i) => i.published && i.consent);
 
+/** 上部・下部のメニュー。公開中のコラムや卒業生の声が1件もない間は、空のページへの項目を出さない */
+export async function getNavigation() {
+  const { header, footer } = await single('navigation');
+  const empty = [
+    (await getColumns()).length === 0 && '/column/',
+    (await getVoices()).length === 0 && '/voice-of-students/',
+  ].filter((url) => url !== false);
+  const filled = (items: typeof header) => items.filter((n) => !empty.some((url) => n.url.startsWith(url)));
+  return { header: filled(header), footer: filled(footer) };
+}
+
 /** 公開済み・公開日が過ぎたコラムを新しい順で返す */
 export async function getColumns() {
   // 公開日は日本時間の0時として扱う(日付だけの値はUTCの0時になるため9時間ずらす)

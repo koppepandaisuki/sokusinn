@@ -1,8 +1,8 @@
 ---
-import { single, telHref } from '@/lib/content';
+import { getNavigation, single, telHref } from '@/lib/content';
 import { getGroups } from '../groups';
 const site = await single('site');
-const nav = await single('navigation');
+const nav = await getNavigation();
 const groups = await getGroups();
 const isLegal = (url: string) => /^\/(privacy|legal)\//.test(url);
 const covered = new Set(groups.flatMap((g) => [g.url, ...g.children.map((c) => c.url)]));

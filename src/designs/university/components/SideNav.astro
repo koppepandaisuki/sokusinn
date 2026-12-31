@@ -1,7 +1,7 @@
 ---
 /** 下層ページの左側(スマホでは本文の下)のメニュー。いまいる分野の子ページも並べる */
-import { getColumns, getCourses, single, telHref } from '@/lib/content';
-const nav = await single('navigation');
+import { getColumns, getCourses, getNavigation, single, telHref } from '@/lib/content';
+const nav = await getNavigation();
 const site = await single('site');
 const path = Astro.url.pathname;
 const { categories } = await single('taxonomy');

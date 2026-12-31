@@ -1,8 +1,8 @@
 ---
-import { single, telHref } from '@/lib/content';
+import { getNavigation, single, telHref } from '@/lib/content';
 import Picture from '@/components/Picture.astro';
 const site = await single('site');
-const nav = await single('navigation');
+const nav = await getNavigation();
 const address = [site.region, site.locality, site.street].join('');
 const isLegal = (url: string) => /^\/(privacy|legal)\//.test(url);
 ---

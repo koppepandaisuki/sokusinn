@@ -1,9 +1,9 @@
 ---
-import { single, telHref } from '@/lib/content';
+import { getNavigation, single, telHref } from '@/lib/content';
 import Picture from '@/components/Picture.astro';
 import PhoneIcon from './PhoneIcon.astro';
 const site = await single('site');
-const nav = await single('navigation');
+const nav = await getNavigation();
 const { hero } = await single('home');
 const path = Astro.url.pathname;
 const current = (url: string) => (path.startsWith(url) && url !== '/' ? 'page' : undefined);
